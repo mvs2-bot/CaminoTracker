@@ -384,6 +384,16 @@
       .sheet form { max-height: calc(100dvh - 12px); }
     }
     @media (min-width: 641px) { .route .cols { display: contents; } }
+    /* Anzeigearten (mvs2-bot.github.io/docs/ANZEIGEARTEN.md) */
+    @media (pointer: coarse) {
+      .hbtn { width: 44px; height: 44px; }
+      .tabs button, .stages-toggle { min-height: 44px; }
+    }
+    @media (min-width: 1600px) {
+      body { font-size: 15px; }
+      .wrap { max-width: 1320px; }
+      #map { height: clamp(360px, 50vh, 680px); }
+    }
   </style>
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
