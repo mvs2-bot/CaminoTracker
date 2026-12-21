@@ -15,7 +15,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | komplette App: CSS (`<style>`), Markup, Alpine-Komponente, Daten und Karte |
-| `shared/ios-nav.js` | **Kopie** aus `mvs2-bot.github.io/shared/` – nur dort ändern, dann kopieren |
+| `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
 | `supabase/` | alte SQL-Datei (maßgeblich sind die Migrationen in `supabase-core`) |
 | `manifest.json`, `icon.svg`, `apple-touch-icon.png` | PWA (kein Service Worker) |
 | `README.md`, `PRODUCT.md` | Funktionsbeschreibung, Entscheidungen |
