@@ -6,8 +6,7 @@
   <title>Camino Tracker</title>
   <meta name="description" content="Camino Tracker – private Übersicht der gelaufenen Jakobswege.">
   <meta name="robots" content="noindex">
-  <meta name="theme-color" content="#f2f2f7" media="(prefers-color-scheme: light)">
-  <meta name="theme-color" content="#000000" media="(prefers-color-scheme: dark)">
+  <meta name="theme-color" id="themeColor" content="#f2f2f7">
   <link rel="icon" type="image/svg+xml" href="icon.svg">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <link rel="manifest" href="manifest.json">
@@ -18,7 +17,9 @@
   <script>
     try {
       const t = localStorage.getItem('overall-theme');
-      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) document.documentElement.classList.add('dark');
+      if (t === 'dark' || (!t && matchMedia('(prefers-color-scheme: dark)').matches)) {
+        document.documentElement.classList.add('dark'); document.getElementById('themeColor').content = '#000000';
+      }
     } catch (_) {}
   </script>
 
@@ -85,7 +86,7 @@
       display: inline-grid; place-items: center; padding: 0; transition: background .15s; }
     .hbtn .ic { width: 19px; height: 19px; }
     .dark .hbtn { background: var(--well); }
-    @media (hover: hover) { .hbtn:hover { background: var(--hover); } }
+    @media (hover: hover) and (pointer: fine) { .hbtn:hover { background: var(--hover); } }
     .hbtn img { width: 36px; height: 36px; border-radius: 50%; object-fit: cover; }
     .tabs { display: flex; gap: 2px; margin: 2px 0 16px; padding: 2px; border-radius: 10px; background: color-mix(in srgb, var(--mute) 16%, transparent); }
     .tabs button { flex: 1 1 0; display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 32px; padding: 6px 12px; border: 0; border-radius: 8px; background: none;
@@ -114,7 +115,7 @@
     .pm-item { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px;
       background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
     .pm-item .ic { width: 18px; height: 18px; color: var(--mute); flex: none; }
-    .pm-item:hover, .pm-item:focus-visible { background: var(--hover); outline: none; }
+    .pm-item:focus-visible { background: var(--hover); outline: none; }
     .pm-item small { margin-left: auto; font-size: 11px; color: var(--mute); white-space: nowrap; }
     .pm-item.danger, .pm-item.danger .ic { color: var(--danger); }
     .pm-sep { height: 1px; margin: 4px 6px; background: var(--sep); }
@@ -131,7 +132,6 @@
     .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--sep); }
     .chip { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 34px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
       font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; transition: background .15s, border-color .15s; }
-    .chip:hover { background: var(--hover); }
     .chip[aria-pressed="true"] { background: var(--ink); border-color: var(--ink); color: var(--card); font-weight: 600; }
     .chip.toggle { margin-left: auto; }
     .chip.toggle[aria-pressed="false"] { color: var(--mute); }
@@ -145,7 +145,6 @@
     .leaflet-popup-content b { color: var(--ink); font-family: var(--display); font-size: 15px; font-weight: 600; }
     .leaflet-bar { border: 0 !important; box-shadow: var(--shadow) !important; }
     .leaflet-bar a { background: var(--card); color: var(--ink); border-color: var(--sep); width: 36px !important; height: 36px !important; line-height: 36px !important; }
-    .leaflet-bar a:hover { background: var(--hover); }
     .leaflet-control-attribution { background: color-mix(in srgb, var(--card) 80%, transparent) !important; color: var(--mute) !important; }
     .dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.7); }
     .leaflet-control-attribution a { color: var(--mute) !important; }
@@ -165,7 +164,6 @@
     .route { display: flex; align-items: center; gap: 8px; padding-right: 8px; transition: background .15s; }
     .route-item + .route-item { box-shadow: 0 -1px 0 var(--sep); }
     .stages-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: -6px 0 6px 102px; padding: 4px 8px 4px 2px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 600; color: var(--p1-ink); }
-    @media (hover: hover) { .stages-toggle:hover { background: var(--hover); } }
     .stages-toggle .chev { width: 16px; height: 16px; transition: transform .2s; }
     .stages-toggle .chev.open { transform: rotate(90deg); }
     .stage-list { list-style: none; margin: 0 16px 12px 102px; padding: 0; border-radius: var(--radius-s); background: var(--well); }
@@ -179,7 +177,6 @@
     .stage-list .km small { display: inline; margin-left: 2px; font-family: var(--font); }
     .route.on { background: var(--p1-soft); }
     .route .pick { flex: 1; min-width: 0; display: grid; grid-template-columns: 72px minmax(0, 1fr) repeat(3, 76px); align-items: center; gap: 14px; padding: 10px 0 10px 16px; border: 0; background: none; text-align: left; border-radius: 10px; }
-    .route .pick:hover .txt b span:last-child { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
     .route .trail { width: 72px; height: 44px; border-radius: 8px; background: var(--well); display: grid; place-items: center; }
     .route .trail svg { width: 64px; height: 36px; }
     .route .txt { min-width: 0; text-align: left; border: 0; background: none; padding: 4px 0; }
@@ -188,9 +185,9 @@
     .route .col { text-align: right; font-size: 16px; font-weight: 600; color: var(--ink); line-height: 1.1; }
     .route .col small { display: block; font-family: var(--font); font-size: 12px; font-weight: 500; color: var(--mute); }
     .route .edit { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--mute); display: grid; place-items: center; }
-    .route .edit:hover { background: var(--hover); color: var(--ink); }
     .routes-head { display: grid; grid-template-columns: 72px minmax(0, 1fr) repeat(3, 76px); gap: 14px; padding: 10px 60px 0 16px; font-size: 12px; font-weight: 600; color: var(--mute); text-align: right; }
     .routes-head span:nth-child(2) { text-align: left; }
+    .routes.ro .routes-head { padding-right: 8px; }
 
     /* Unterkünfte */
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; }
@@ -201,9 +198,7 @@
     .list { overflow: hidden; }
     .stay { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 10px 16px; border: 0; background: none; text-align: left; transition: background .15s; }
     .stay + .stay { box-shadow: 0 -1px 0 var(--sep); }
-    .stay:hover { background: var(--hover); }
     .stay:disabled { color: inherit; opacity: 1; cursor: default; }
-    .stay:disabled:hover { background: none; }
     .stay .cal { flex: none; width: 50px; text-align: center; border-radius: 10px; background: var(--lichen-soft); color: var(--lichen-ink); padding: 4px 0 5px; line-height: 1; }
     .stay .cal small { display: block; font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: .06em; }
     .stay .cal b { display: block; margin-top: 2px; font-family: var(--display); font-size: 20px; font-weight: 600; font-variant-numeric: tabular-nums; }
@@ -221,7 +216,6 @@
     /* Knöpfe */
     .btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 8px 18px; font-size: 14px; font-weight: 600; letter-spacing: -.01em; border: 0; border-radius: 12px;
       background: var(--p1); color: var(--on-p1); transition: filter .15s, transform .1s; text-decoration: none; }
-    .btn:hover { filter: brightness(1.08); }
     .btn:active { transform: scale(.98); }
     .btn:disabled { opacity: .5; }
     .btn .ic { width: 18px; height: 18px; }
@@ -237,7 +231,6 @@
     .sheet-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 12px 10px 12px 18px; background: var(--band); color: var(--band-ink); }
     .sheet-head h2 { font-size: 18px; color: var(--band-ink); }
     .sheet-head .x { color: var(--band-mute); }
-    .sheet-head .x:hover { background: var(--band-2); color: var(--band-ink); }
     .sheet-body { overflow-y: auto; padding: 18px; display: grid; gap: 16px; }
     .sheet-foot { display: flex; gap: 8px; padding: 12px 16px calc(12px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--sep); background: var(--card); }
     .sheet-foot .grow { flex: 1; }
@@ -250,7 +243,7 @@
     textarea.inp { resize: vertical; min-height: 80px; }
     input[type="color"].inp { padding: 4px; }
     .drop { display: grid; place-items: center; gap: 4px; padding: 20px; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--p1) 45%, var(--line)); background: var(--card); text-align: center; font-size: 14px; color: var(--mute); cursor: pointer; }
-    .drop:hover, .drop.over { border-color: var(--p1); background: var(--p1-soft); }
+    .drop.over { border-color: var(--p1); background: var(--p1-soft); }
     .drop .ic { width: 26px; height: 26px; color: var(--p1-ink); }
     .drop b { color: var(--ink); }
     .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--ink); }
@@ -258,7 +251,6 @@
     .stages { display: grid; gap: 8px; }
     .stage { display: grid; grid-template-columns: 140px 1fr 1fr 84px 44px; gap: 6px; align-items: center; }
     .x { width: 44px; height: 44px; border: 0; border-radius: 50%; background: none; color: var(--mute); display: grid; place-items: center; }
-    .x:hover { color: var(--danger); background: var(--danger-soft); }
     .rate { display: flex; gap: 2px; }
     .rate button { width: 40px; height: 44px; border: 0; background: none; padding: 0; display: grid; place-items: center; color: var(--line); }
     .rate button svg { width: 26px; height: 26px; fill: currentColor; }
@@ -301,7 +293,6 @@
     .new-pick { display: grid; gap: 10px; }
     .new-pick button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--p1) 45%, var(--line)); border-radius: 14px;
       background: var(--card); text-align: left; transition: background .15s; }
-    .new-pick button:hover { background: var(--p1-soft); }
     .new-pick .ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--p1-soft); color: var(--p1-ink); }
     .new-pick .ico .ic { width: 22px; height: 22px; }
     .new-pick b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
@@ -346,6 +337,9 @@
       .ov.m-map > :not(.map-card) { display: none; }
       .ov.m-map #map { height: max(320px, calc(100dvh - 252px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
       .ov:not(.m-map) .ledger { margin-top: 0; }
+      /* Filter-Chips in einer wischbaren Zeile, damit die Karte nicht unter die Leiste rutscht */
+      .ov.m-map .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+      .ov.m-map .chips::-webkit-scrollbar { display: none; }
     }
 
     .spin { width: 22px; height: 22px; margin: 80px auto; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--p1); animation: spin .8s linear infinite; }
@@ -376,7 +370,8 @@
       .stage-list { margin: 0 8px 10px; }
       .stage-list li { padding: 8px 10px; gap: 8px; grid-template-columns: 20px minmax(0, 1fr) auto; }
       .grid2 { grid-template-columns: 1fr; }
-      .stage { grid-template-columns: 1fr 1fr 44px; }
+      .stage { grid-template-columns: 1fr 1fr 44px; padding: 8px; border-radius: var(--radius-s); background: var(--well); }
+      .dark .stage { background: var(--card); }
       .stage .d, .stage .km { grid-column: 1 / 3; }
       .stage .x { grid-row: 1; grid-column: 3; }
       .stay .right { display: none; }
@@ -385,9 +380,28 @@
     }
     @media (min-width: 641px) { .route .cols { display: contents; } }
     /* Anzeigearten (mvs2-bot.github.io/docs/ANZEIGEARTEN.md) */
+    /* Hover-Effekte nur mit Maus/Trackpad (am Touch-Gerät bleiben sie sonst nach dem Tippen „kleben“) */
+    @media (hover: hover) and (pointer: fine) {
+      .chip:hover { background: var(--hover); }
+      .chip[aria-pressed="true"]:hover { background: var(--ink); }
+      .chip.toggle[aria-pressed="true"]:hover { background: var(--lichen-soft); }
+      .leaflet-bar a:hover { background: var(--hover); }
+      .route .pick:hover .txt b span:last-child { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
+      .route .edit:hover { background: var(--hover); color: var(--ink); }
+      .stages-toggle:hover { background: var(--hover); }
+      .stay:not(:disabled):hover { background: var(--hover); }
+      .btn:hover { filter: brightness(1.08); }
+      .x:hover { color: var(--danger); background: var(--danger-soft); }
+      .sheet-head .x:hover { background: var(--band-2); color: var(--band-ink); }
+      .drop:hover { border-color: var(--p1); background: var(--p1-soft); }
+      .new-pick button:hover { background: var(--p1-soft); }
+      .pm-item:hover { background: var(--hover); }
+    }
     @media (pointer: coarse) {
       .hbtn { width: 44px; height: 44px; }
-      .tabs button, .stages-toggle { min-height: 44px; }
+      .tabs button, .stages-toggle, .chip, .seg button, .pm-item { min-height: 44px; }
+      .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; }
+      .rate button { width: 44px; }
     }
     @media (min-width: 1600px) {
       body { font-size: 15px; }
@@ -530,7 +544,7 @@
         <h2>Caminos</h2>
         <button class="btn" type="button" x-show="owner" @click="openRoute()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Route</button>
       </div>
-      <div class="card routes" x-show="routes.length">
+      <div class="card routes" :class="!owner && 'ro'" x-show="routes.length">
         <div class="routes-head" aria-hidden="true"><span></span><span>Weg</span><span>km</span><span>Tage</span><span>Aufstieg</span></div>
         <template x-for="r in routes" :key="r.id">
           <div class="route-item" x-data="{ open: false }">
@@ -573,9 +587,9 @@
           </div>
         </template>
       </div>
-      <div class="card empty" x-show="!routes.length">
+      <div class="card empty" x-show="!routes.length && !error">
         <h3>Noch kein Camino erfasst</h3>
-        <p>Lade die GPX-Dateien eines Weges hoch. Strecke, Höhenmeter, Zeitraum und Etappen werden daraus berechnet.</p>
+        <p x-show="owner">Lade die GPX-Dateien eines Weges hoch. Strecke, Höhenmeter, Zeitraum und Etappen werden daraus berechnet.</p>
         <button class="btn" type="button" x-show="owner" @click="openRoute()">Ersten Camino anlegen</button>
       </div>
     </section>
@@ -611,9 +625,9 @@
           </div>
         </div>
       </template>
-      <div class="card empty" x-show="!stayGroups().length">
-        <h3>Noch keine Unterkünfte</h3>
-        <p>Trage Albergues, Pensiones und Hotels mit dem Datum der Übernachtung ein.</p>
+      <div class="card empty" x-show="!stayGroups().length && !error">
+        <h3 x-text="stays.length ? 'Keine Unterkünfte für diese Auswahl' : 'Noch keine Unterkünfte'"></h3>
+        <p x-show="owner" x-text="stays.length ? 'Wähle oben eine andere Route oder trage eine neue Unterkunft ein.' : 'Trage Albergues, Pensiones und Hotels mit dem Datum der Übernachtung ein.'"></p>
         <button class="btn" type="button" x-show="owner" @click="openStay()">Unterkunft eintragen</button>
       </div>
     </section>
@@ -765,7 +779,7 @@
         <div class="grid2">
           <label class="fld"><span>Datum der Übernachtung <b>*</b></span><input class="inp" type="date" x-model="stayDraft.stay_date" required></label>
           <label class="fld">Route
-            <select class="inp" x-model="stayDraft.route_id">
+            <select class="inp" x-model="stayDraft.route_id" @change="$nextTick(() => initPick())">
               <option value="">–</option>
               <template x-for="r in routes" :key="r.id"><option :value="r.id" x-text="r.name" :selected="r.id === stayDraft.route_id"></option></template>
             </select>
@@ -915,7 +929,11 @@ function camino() {
         if (this.view === 'loading') this.bootStuck = true;
       }, 8000);
       this.sb.auth.onAuthStateChange((event, session) => {
-        if (event === 'SIGNED_OUT') { this.user = null; this.routes = this.stages = this.stays = []; this.view = 'auth'; return; }
+        if (event === 'SIGNED_OUT') {
+          Object.assign(this, { user: null, routes: [], stages: [], stays: [], owner: false, focus: null, stayFilter: '', menuOpen: false, error: '',
+            me: { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null } });
+          this.view = 'auth'; return;
+        }
         if (event === 'SIGNED_IN' && session && this.user?.id !== session.user.id) { this.user = session.user; setTimeout(() => this.enter(), 0); }
       });
       try {
@@ -930,18 +948,30 @@ function camino() {
 
     async login() {
       this.form.busy = true; this.form.error = '';
-      const { error } = await this.sb.auth.signInWithPassword({ email: this.form.email, password: this.form.password });
+      try {
+        const { error } = await withTimeout(this.sb.auth.signInWithPassword({ email: this.form.email.trim(), password: this.form.password }), 15000);
+        if (error) this.form.error = /invalid login/i.test(error.message) ? 'E-Mail oder Passwort stimmen nicht.' : error.message;
+        else this.form.password = '';
+      } catch (e) { this.form.error = 'Keine Verbindung. Bitte später erneut versuchen.'; }
       this.form.busy = false;
-      if (error) this.form.error = /invalid login/i.test(error.message) ? 'E-Mail oder Passwort stimmen nicht.' : error.message;
-      else this.form.password = '';
     },
 
     async enter() {
       this.loadMe().catch(console.error);
       // Eigentümer bearbeitet, Freigeschaltete (caminotracker ab Mitglied) sehen nur zu
       let own, view;
-      try { [own, view] = await withTimeout(Promise.all([this.sb.rpc('camino_is_owner'), this.sb.rpc('camino_can_view')]), 10000); }
-      catch (e) { console.error(e); this.bootStuck = true; return; }
+      try {
+        [own, view] = await withTimeout(Promise.all([this.sb.rpc('camino_is_owner'), this.sb.rpc('camino_can_view')]), 10000);
+        // Netzfehler nicht als „Privat“ anzeigen
+        if (own.error || view.error) throw own.error || view.error;
+      }
+      catch (e) {
+        console.error(e);
+        // Nach dem Anmelden steht noch das Formular: dort melden, sonst „Neu laden“ unter dem Lade-Kreis
+        if (this.view === 'auth') { this.form.error = 'Keine Verbindung zum Server. Bitte erneut anmelden.'; this.user = null; this.sb.auth.signOut().catch(() => {}); }
+        else this.bootStuck = true;
+        return;
+      }
       this.owner = own.data === true;
       if (!this.owner && view.data !== true) { this.view = 'noaccess'; return; }
       this.view = 'app';
@@ -984,6 +1014,9 @@ function camino() {
         const q = (t, order) => this.sb.from(t).select('*').order(order, { ascending: false, nullsFirst: false }).then(r => { if (r.error) throw r.error; return r.data; });
         [this.routes, this.stages, this.stays] = await withTimeout(Promise.all([q('camino_routes', 'start_date'), q('camino_stages', 'stage_date'), q('camino_stays', 'stay_date')]), 12000);
         this.lastSync = new Date(); this.syncErr = false;
+        // Gelöschte Route: Fokus (sonst sind alle Wege abgeblendet) und Filter der Unterkünfte zurücksetzen
+        if (this.focus && !this.routes.some(r => r.id === this.focus)) this.focus = null;
+        if (this.stayFilter && this.stayFilter !== 'none' && !this.routes.some(r => r.id === this.stayFilter)) this.stayFilter = '';
       } catch (e) { this.error = e.message === 'timeout' ? 'Keine Verbindung. Bitte später neu laden.' : 'Laden fehlgeschlagen: ' + (e.message || e); this.syncErr = true; }
       this.loading = false;
       if (M.map) this.drawMap();
@@ -1015,6 +1048,7 @@ function camino() {
     toggleTheme() { this.applyTheme(!this.dark); try { localStorage.setItem('overall-theme', this.dark ? 'dark' : 'light'); } catch (_) {} },
     applyTheme(dark) {
       this.dark = dark; document.documentElement.classList.toggle('dark', dark);
+      document.getElementById('themeColor')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
       if (M.map) this.drawMap();
     },
 
@@ -1132,10 +1166,13 @@ function camino() {
     },
     async readGpx(files) {
       this.dlgError = '';
+      files = files.filter(f => /\.gpx$/i.test(f.name) || /gpx/i.test(f.type));
+      if (!files.length) { this.dlgError = 'Keine GPX-Datei gefunden. Bitte .gpx-Dateien wählen.'; return; }
       try {
         const segs = [];
         for (const f of files) segs.push(...parseGpx(await f.text()));
         const a = analyse(segs);
+        if (!a.km) throw new Error('Die GPX-Dateien enthalten keine auswertbare Strecke.');
         const d = this.draft;
         d.track = a.track;
         d.distance_km = +a.km.toFixed(1);
@@ -1153,6 +1190,7 @@ function camino() {
       const d = this.draft; this.saving = true; this.dlgError = '';
       const num = v => v === '' || v == null ? null : +v;
       try {
+        if (!d.name.trim()) throw new Error('Bitte einen Namen eingeben.');
         const row = { name: d.name.trim(), start_place: d.start_place?.trim() || null, end_place: d.end_place?.trim() || null,
           start_date: d.start_date || null, end_date: d.end_date || null, distance_km: num(d.distance_km), ascent_m: num(d.ascent_m),
           color: d.color, notes: d.notes?.trim() || null, track: d.track || null };
@@ -1217,6 +1255,7 @@ function camino() {
       const d = this.stayDraft; this.saving = true; this.dlgError = '';
       try {
         if (!d.stay_date) throw new Error('Das Datum ist Pflicht.');
+        if (!d.name.trim()) throw new Error('Bitte einen Namen eingeben.');
         const row = { stay_date: d.stay_date, route_id: d.route_id || null, name: d.name.trim(), place: d.place?.trim() || null, kind: d.kind,
           price_eur: d.price_eur === '' || d.price_eur == null ? null : +d.price_eur, rating: d.rating || null, lat: d.lat, lng: d.lng, notes: d.notes?.trim() || null };
         if (d.id) row.id = d.id;
