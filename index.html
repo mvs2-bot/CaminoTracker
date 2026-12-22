@@ -997,7 +997,13 @@ function camino() {
         color: AVATAR_COLORS[h % AVATAR_COLORS.length],
       };
     },
-    signOut() { this.menuOpen = false; return this.sb.auth.signOut(); },
+    async signOut() {
+      this.menuOpen = false;
+      // Ohne Netz scheitert das Abmelden am Server (auch scope 'local'): dann die Sitzung auf diesem Gerät selbst entfernen
+      let error;
+      try { ({ error } = await withTimeout(this.sb.auth.signOut(), 6000)); } catch (e) { error = e; }
+      if (error) { try { localStorage.removeItem(this.sb.auth.storageKey); } catch (_) {} location.reload(); }
+    },
 
     // Sync-Anzeige im Kontomenü (wie JobTracker)
     syncLevel() { return !this.online ? 'pending' : this.syncErr ? 'error' : ''; },
