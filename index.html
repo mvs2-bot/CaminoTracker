@@ -25,12 +25,13 @@
 
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css">
   <style>
-    /* Camino Tracker – Apple-Look wie QuestLog/TravelBase: Kopf mit Material, Goldgelb (Logo) als Akzent,
+    /* Camino Tracker – Apple-Look wie QuestLog/TravelBase: Kopf mit Material, Camino-Blau (Logo) als Akzent,
+       Muschelgelb (--lichen) als Zweitfarbe für Unterkünfte, Sterne und Kartenpunkte,
        farbige Wege auf der normalen Karte. Systemschrift, Zahlen tabellarisch. */
     :root {
       --bg: #f2f2f7; --card: #fff; --well: #f2f2f7; --hover: #e9e9ef; --line: #e2e2e7; --sep: rgba(60, 60, 67, .14);
       --ink: #1c1c1e; --text: #3a3a3c; --mute: #6c6c70;
-      --p1: #f2b705; --p1-ink: #8a6400; --p1-soft: #fdf3d0; --on-p1: #14295a;
+      --p1: #1f4e9c; --p1-soft: #e6eefb; --on-p1: #fff;
       --band: #fff; --band-2: #f2f2f7; --band-ink: #1c1c1e; --band-mute: #6c6c70;
       --lichen: #f2b705; --lichen-soft: #fdf3d0; --lichen-ink: #7a5800;
       --danger: #c4231b; --danger-soft: #fde8e6;
@@ -48,7 +49,7 @@
       color-scheme: dark;
       --bg: #000; --card: #1c1c1e; --well: #2c2c2e; --hover: #3a3a3c; --line: #38383a; --sep: rgba(84, 84, 88, .55);
       --ink: #f5f5f7; --text: #d1d1d6; --mute: #98989f;
-      --p1: #f2b705; --p1-ink: #f6c945; --p1-soft: #332a05; --on-p1: #14295a;
+      --p1: #8fb4f5; --p1-soft: #17263f; --on-p1: #0a1730;
       --band: #1c1c1e; --band-2: #2c2c2e; --band-ink: #f5f5f7; --band-mute: #98989f;
       --lichen: #f2b705; --lichen-soft: #332a05; --lichen-ink: #f6c945;
       --danger: #ff8a7a; --danger-soft: #3a1612;
@@ -65,7 +66,7 @@
     button, input, textarea, select { font: inherit; color: inherit; accent-color: var(--p1); }
     button { cursor: pointer; }
     button:disabled { cursor: default; }
-    :focus-visible { outline: 2px solid var(--p1-ink); outline-offset: 2px; border-radius: 6px; }
+    :focus-visible { outline: 2px solid var(--p1); outline-offset: 2px; border-radius: 6px; }
     h1, h2, h3, p { margin: 0; }
     h1, h2, h3 { font-family: var(--display); font-weight: 700; letter-spacing: -.02em; color: var(--ink); text-wrap: balance; }
     .num { font-family: var(--display); font-variant-numeric: tabular-nums; }
@@ -93,7 +94,7 @@
       font-size: 13px; font-weight: 500; color: var(--ink); white-space: nowrap; }
     .tabs button .ic { width: 16px; height: 16px; color: var(--mute); }
     .tabs button[aria-selected="true"] { background: var(--card); font-weight: 600; box-shadow: 0 1px 3px rgba(0, 0, 0, .12), 0 0 0 .5px rgba(0, 0, 0, .04); }
-    .tabs button[aria-selected="true"] .ic { color: var(--p1-ink); }
+    .tabs button[aria-selected="true"] .ic { color: var(--p1); }
     .dark .tabs button[aria-selected="true"] { background: #636366; box-shadow: none; }
     .dark .tabs button[aria-selected="true"] .ic { color: var(--ink); }
 
@@ -111,7 +112,7 @@
     .pm-sync i.pending { background: var(--warn, #ff9f0a); } .pm-sync i.error { background: var(--danger); }
     .pm-sync span { min-width: 0; }
     .pm-sync b { font-weight: 600; color: var(--ink); }
-    .pm-role { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--p1-soft); color: var(--p1-ink); }
+    .pm-role { display: inline-block; margin-top: 3px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 600; background: var(--p1-soft); color: var(--p1); }
     .pm-item { display: flex; width: 100%; align-items: center; gap: 10px; min-height: 40px; padding: 8px 10px; border: 0; border-radius: 8px;
       background: none; color: var(--ink); font: inherit; font-size: 14px; font-weight: 500; text-align: left; text-decoration: none; cursor: pointer; }
     .pm-item .ic { width: 18px; height: 18px; color: var(--mute); flex: none; }
@@ -157,13 +158,13 @@
     .ledger .v { display: block; font-size: 20px; font-weight: 700; letter-spacing: -.02em; line-height: 1.05; color: var(--ink); white-space: nowrap; }
     .ledger .v small { font-size: 13px; font-weight: 500; letter-spacing: 0; color: var(--mute); margin-left: 3px; }
     .ledger .k { display: block; margin-top: 2px; font-size: 12px; font-weight: 500; color: var(--mute); }
-    .ledger .first .v { color: var(--p1-ink); font-size: 24px; }
+    .ledger .first .v { color: var(--p1); font-size: 24px; }
 
     /* Caminos als Liste */
     .routes { padding: 4px 0; }
     .route { display: flex; align-items: center; gap: 8px; padding-right: 8px; transition: background .15s; }
     .route-item + .route-item { box-shadow: 0 -1px 0 var(--sep); }
-    .stages-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: -6px 0 6px 102px; padding: 4px 8px 4px 2px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 600; color: var(--p1-ink); }
+    .stages-toggle { display: inline-flex; align-items: center; gap: 4px; min-height: 36px; margin: -6px 0 6px 102px; padding: 4px 8px 4px 2px; border: 0; border-radius: 8px; background: none; font-size: 13px; font-weight: 600; color: var(--p1); }
     .stages-toggle .chev { width: 16px; height: 16px; transition: transform .2s; }
     .stages-toggle .chev.open { transform: rotate(90deg); }
     .stage-list { list-style: none; margin: 0 16px 12px 102px; padding: 0; border-radius: var(--radius-s); background: var(--well); }
@@ -222,7 +223,7 @@
     .btn.wide { width: 100%; border-radius: 12px; }
     .btn.ghost { background: var(--well); color: var(--ink); }
     .btn.red { background: var(--danger-soft); color: var(--danger); }
-    .link { min-height: 44px; padding: 0 2px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--p1-ink); }
+    .link { min-height: 44px; padding: 0 2px; border: 0; background: none; font-size: 13px; font-weight: 600; color: var(--p1); }
 
     /* Formulare und Dialoge */
     dialog.sheet { width: min(580px, calc(100vw - 24px)); max-height: calc(100dvh - 24px); padding: 0; border: 0; border-radius: 18px; background: var(--bg); color: var(--text); box-shadow: var(--pop); }
@@ -239,12 +240,12 @@
     .fld.full { grid-column: 1 / -1; }
     .fld b { color: var(--danger); }
     .inp { width: 100%; min-width: 0; min-height: 44px; padding: 10px 12px; font-size: 16px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); color: var(--ink); }
-    .inp:focus { outline: 2px solid var(--p1-ink); outline-offset: -1px; border-color: transparent; }
+    .inp:focus { outline: 2px solid var(--p1); outline-offset: -1px; border-color: transparent; }
     textarea.inp { resize: vertical; min-height: 80px; }
     input[type="color"].inp { padding: 4px; }
     .drop { display: grid; place-items: center; gap: 4px; padding: 20px; border-radius: 14px; border: 1.5px dashed color-mix(in srgb, var(--p1) 45%, var(--line)); background: var(--card); text-align: center; font-size: 14px; color: var(--mute); cursor: pointer; }
     .drop.over { border-color: var(--p1); background: var(--p1-soft); }
-    .drop .ic { width: 26px; height: 26px; color: var(--p1-ink); }
+    .drop .ic { width: 26px; height: 26px; color: var(--p1); }
     .drop b { color: var(--ink); }
     .check { display: flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--ink); }
     .check input { width: 20px; height: 20px; }
@@ -257,7 +258,7 @@
     .rate button.on { color: var(--lichen); }
     #pickMap { height: 240px; border-radius: 12px; overflow: hidden; background: var(--well); }
     .msg { padding: 9px 12px; border-radius: 10px; font-size: 13px; font-weight: 500; background: var(--danger-soft); color: var(--danger); }
-    .msg.ok { background: var(--p1-soft); color: var(--p1-ink); }
+    .msg.ok { background: var(--p1-soft); color: var(--p1); }
 
     /* Anmeldung */
     .gate { max-width: 400px; margin: 9vh auto 0; padding: 24px; }
@@ -293,7 +294,7 @@
     .new-pick { display: grid; gap: 10px; }
     .new-pick button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--p1) 45%, var(--line)); border-radius: 14px;
       background: var(--card); text-align: left; transition: background .15s; }
-    .new-pick .ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--p1-soft); color: var(--p1-ink); }
+    .new-pick .ico { flex: none; width: 44px; height: 44px; border-radius: 12px; display: grid; place-items: center; background: var(--p1-soft); color: var(--p1); }
     .new-pick .ico .ic { width: 22px; height: 22px; }
     .new-pick b { display: block; font-size: 15px; font-weight: 600; color: var(--ink); }
     .new-pick small { display: block; font-size: 13px; color: var(--mute); }
@@ -319,7 +320,7 @@
         font-family: inherit; font-size: 11px; font-weight: 500; color: var(--text); }
       .tabbar button .ic { width: 24px; height: 24px; }
       .tabbar button[aria-current="page"]::before { content: ""; position: absolute; inset: 7px 6px; z-index: -1; border-radius: 16px; background: var(--p1-soft); }
-      .tabbar button[aria-current="page"] { color: var(--p1-ink); font-weight: 600; }
+      .tabbar button[aria-current="page"] { color: var(--p1); font-weight: 600; }
       .tabbar button[aria-current="page"] .ic { stroke-width: 2.2; }
       .tabbar .plus span { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--p1); color: var(--on-p1); box-shadow: 0 4px 12px color-mix(in srgb, var(--p1) 45%, transparent); }
       .tabbar .plus .ic { width: 24px; height: 24px; stroke-width: 2.4; }

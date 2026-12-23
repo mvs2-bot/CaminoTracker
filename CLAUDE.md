@@ -17,7 +17,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 | `index.html` | komplette App: CSS (`<style>`), Markup, Alpine-Komponente, Daten und Karte |
 | `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
 | `supabase/` | alte SQL-Datei (maßgeblich sind die Migrationen in `supabase-core`) |
-| `manifest.json`, `icon.svg`, `apple-touch-icon.png` | PWA (kein Service Worker) |
+| `manifest.json`, `icon.svg`, `apple-touch-icon.png`, `icons/` | PWA (kein Service Worker) |
 | `README.md`, `PRODUCT.md` | Funktionsbeschreibung, Entscheidungen |
 
 ## Hinweise
@@ -29,6 +29,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 
 ## Design
 - Apple-Designsprache wie das mvs2-Dashboard: Systemschrift, Karten auf Grau, Linien-Symbole statt Emojis, Theme in `localStorage['overall-theme']`.
+- Akzent Camino-Blau `--p1` (`#1f4e9c`, dunkel `#8fb4f5`) wie im Icon; Muschelgelb `--lichen` nur als Zweitfarbe (Unterkünfte, Sterne, Kartenpunkte).
 - Neue Farben nur als CSS-Variable (hell **und** dunkel), nicht hart im Markup. `prefers-reduced-motion` beachten.
 
 ## Anzeigearten (Handy · Tablet · Desktop)
