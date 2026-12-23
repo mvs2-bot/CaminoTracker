@@ -15,6 +15,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 | Datei | Inhalt |
 | --- | --- |
 | `index.html` | komplette App: CSS (`<style>`), Markup, Alpine-Komponente, Daten und Karte |
+| `globe.js` | `CaminoGlobe`: Ansichten **Globus** und **Equal Earth** über der Leaflet-Karte (angepasste Kopie von `travelbase/shared/globe.js`; d3-geo + world-atlas per jsDelivr mit SRI, erst beim ersten Wechsel) |
 | `/shared/ios-nav.js` | zentral aus `mvs2-bot.github.io/shared/` geladen (keine Kopie mehr, im SW-Cache); nur dort ändern |
 | `supabase/` | alte SQL-Datei (maßgeblich sind die Migrationen in `supabase-core`) |
 | `manifest.json`, `icon.svg`, `apple-touch-icon.png`, `icons/` | PWA (kein Service Worker) |
@@ -23,6 +24,12 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 ## Hinweise
 - Tabellen `camino_routes`, `camino_stages`, `camino_stays`; RPCs `camino_is_owner`, `camino_can_view`, `overall_app_role`. Daten privat (nur Eigentümer bzw. freigegebene Betrachter, per RLS).
 - Handy (< 768 px): schwebende Tab-Leiste, Übersicht und Karte als getrennte Seiten (`.ov.m-map`).
+
+## Karte (`index.html` Abschnitt „Karte“, `globe.js`)
+- Größe und Nachholen des Zeichnens regelt allein `watchMap()` (ResizeObserver, Leaflet mit `trackResize: false`); keine `setTimeout(invalidateSize)`. `M.dirty` = Karte war beim Zeichnen unsichtbar, `M.moved` = Ausschnitt selbst verschoben, dann nicht neu einpassen.
+- `load()` blendet die Seite nur beim ersten Laden aus (`firstLoad()`), sonst misst Leaflet 0 px.
+- Kacheln nur über `tileLayer()` (Wiederholung, `retryTiles()` bei Netz/App zurück), Kartenstile in `STYLES`. Fehlt Leaflet, lädt `loadLeaflet()` von unpkg nach.
+- Gemerkt je Gerät: `camino-map-view` (Karte/Globus/Equal Earth), `camino-map-style`, `camino-pins`. Farben des Globus: `--gl-…`.
 
 ## Supabase
 - Gemeinsames Core-Projekt, supabase-js `2.45.4` per CDN. **Schema liegt ausschließlich im Repo `supabase-core`** (Präfix `camino_`): Schemaänderung = dort neue Migration + Test, eigener Commit dort.

@@ -41,6 +41,8 @@
       --pop: 0 18px 48px -12px rgba(16, 24, 32, .3), 0 0 0 1px rgba(16, 24, 32, .06);
       --font: -apple-system, BlinkMacSystemFont, "SF Pro Text", "SF Pro", system-ui, "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
       --display: var(--font);
+      --gl-sea: #cfe8f3; --gl-deep: #8fc3d9; --gl-land: #f4f1ea; --gl-edge: #b9b2a4; --gl-grid: rgba(30, 70, 100, .1); --gl-halo: rgba(80, 150, 210, .35); --gl-shade: rgba(10, 40, 70, .28); --gl-casing: rgba(255, 255, 255, .8);
+      --map-shadow: 0 2px 10px rgba(0, 0, 0, .15);
       --tiles: none;
       --border: var(--line); --accent: var(--p1); --card-hover: var(--hover); --muted: var(--mute);
       color-scheme: light;
@@ -54,6 +56,8 @@
       --lichen: #f2b705; --lichen-soft: #332a05; --lichen-ink: #f6c945;
       --danger: #ff8a7a; --danger-soft: #3a1612;
       --casing: #000;
+      --gl-sea: #24495a; --gl-deep: #12242e; --gl-land: #3a3d38; --gl-edge: #6b7068; --gl-grid: rgba(255, 255, 255, .07); --gl-halo: rgba(120, 180, 255, .3); --gl-shade: rgba(0, 0, 0, .5); --gl-casing: rgba(0, 0, 0, .5);
+      --map-shadow: 0 0 0 1px var(--line), 0 2px 10px rgba(0, 0, 0, .4);
       --shadow: none;
       --pop: 0 18px 48px -12px rgba(0, 0, 0, .7), 0 0 0 1px rgba(230, 236, 240, .1);
     }
@@ -128,7 +132,7 @@
     .muted { color: var(--mute); }
 
     /* Karte: Spuren mit heller Einfassung */
-    .map-card { overflow: hidden; }
+    .map-card { position: relative; isolation: isolate; overflow: hidden; }
     #map { height: clamp(320px, 52vh, 560px); background: var(--well); }
     .chips { display: flex; flex-wrap: wrap; gap: 8px; padding: 10px 12px; border-top: 1px solid var(--sep); }
     .chip { display: inline-flex; align-items: center; gap: 7px; flex: none; min-height: 34px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; background: var(--card);
@@ -144,11 +148,48 @@
     .leaflet-popup-content-wrapper, .leaflet-popup-tip { background: var(--card); color: var(--text); box-shadow: var(--pop); border-radius: 12px; }
     .leaflet-popup-content { margin: 10px 14px; font-size: 13px; line-height: 1.45; }
     .leaflet-popup-content b { color: var(--ink); font-family: var(--display); font-size: 15px; font-weight: 600; }
-    .leaflet-bar { border: 0 !important; box-shadow: var(--shadow) !important; }
+    .leaflet-bar, .leaflet-control-layers { border: 0 !important; border-radius: 10px !important; box-shadow: var(--map-shadow) !important; overflow: hidden; }
+    .leaflet-control-layers { background: var(--card); color: var(--ink); font-size: 13px; }
+    .leaflet-control-layers-toggle { width: 36px !important; height: 36px !important; }
+    .dark .leaflet-control-layers-toggle { filter: invert(1); }
+    .leaflet-control-layers-expanded { padding: 6px 14px 6px 8px; }
+    .leaflet-control-layers label { display: flex; align-items: center; min-height: 32px; cursor: pointer; }
+    .leaflet-control-layers label > span { display: flex; align-items: center; gap: 6px; }
+    .leaflet-control-layers-selector { margin: 0; top: 0; }
     .leaflet-bar a { background: var(--card); color: var(--ink); border-color: var(--sep); width: 36px !important; height: 36px !important; line-height: 36px !important; }
     .leaflet-control-attribution { background: color-mix(in srgb, var(--card) 80%, transparent) !important; color: var(--mute) !important; }
     .dark .leaflet-tile-pane { filter: invert(1) hue-rotate(180deg) brightness(.95) contrast(.9) saturate(.7); }
     .leaflet-control-attribution a { color: var(--mute) !important; }
+    /* Hinweis, falls die Karte nicht lädt */
+    .map-note { position: absolute; inset: 0 0 auto; z-index: 2; height: 200px; display: grid; place-content: center; justify-items: center; gap: 12px; padding: 0 20px; text-align: center; color: var(--mute); font-size: 13px; }
+    /* Globus und Equal Earth (globe.js, wie TravelBase) */
+    .gl { position: absolute; inset: 0; z-index: 900; background: var(--card); }
+    .gl canvas { display: block; width: 100%; height: 100%; touch-action: none; cursor: grab; outline: none; }
+    .gl canvas:active { cursor: grabbing; }
+    .gl canvas.on { cursor: pointer; }
+    .gl canvas:focus-visible { box-shadow: inset 0 0 0 2px var(--p1); }
+    .gl.wait::after { content: "Ansicht wird geladen …"; position: absolute; inset: 0; display: grid; place-items: center; color: var(--mute); font-size: 13px; }
+    .gl-on .leaflet-control-zoom, .gl-on .leaflet-control-layers, .gl-on .leaflet-control-attribution { display: none; }
+    .gl-sw { position: absolute; top: 10px; left: 50%; z-index: 1001; transform: translateX(-50%); display: flex; padding: 3px; border-radius: 999px; background: var(--card); box-shadow: var(--map-shadow); }
+    .gl-sw button { position: relative; min-height: 30px; padding: 0 13px; border: 0; border-radius: 999px; background: none; color: var(--ink); font: 600 12px/1 var(--font); white-space: nowrap; }
+    .gl-sw button.on { background: var(--p1); color: var(--on-p1); }
+    .gl-zoom { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: var(--card); box-shadow: var(--map-shadow); }
+    .gl-zoom button { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); }
+    .gl-zoom button + button { border-top: 1px solid var(--line); }
+    .gl-zoom .ic, .map-fs .ic { width: 17px; height: 17px; }
+    .gl-pop { position: absolute; max-width: min(280px, calc(100% - 16px)); max-height: 60%; overflow: auto; padding: 10px 34px 10px 14px; border-radius: 12px; background: var(--card); color: var(--text); font-size: 13px; line-height: 1.45; box-shadow: var(--pop); }
+    .gl-pop b { color: var(--ink); font-size: 15px; font-weight: 600; }
+    .gl-pop > button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--mute); }
+    .gl-pop > button .ic { width: 14px; height: 14px; }
+    .gl-src { position: absolute; left: 10px; bottom: 6px; color: var(--mute); font-size: 11px; pointer-events: none; }
+    /* Vollbild: Knopf oben rechts, der Kartenstil-Knopf von Leaflet rückt darunter */
+    .map-fs { position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: var(--map-shadow); }
+    #map .leaflet-top.leaflet-right { top: 46px; }
+    #map { position: relative; z-index: 1; }
+    .map-card.full { position: fixed; inset: 0; z-index: 1500; display: flex !important; flex-direction: column; border-radius: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
+    .ov .map-card.full #map { flex: 1; height: auto; min-height: 0; }
+    .map-card.full .map-fs { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+    html:has(.map-card.full) { overflow: hidden; }
     .stay-pin { width: 12px; height: 12px; border-radius: 50%; background: var(--lichen); border: 2px solid var(--casing); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 
     /* Messleiste */
@@ -345,7 +386,8 @@
 
     .spin { width: 22px; height: 22px; margin: 80px auto; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--p1); animation: spin .8s linear infinite; }
     @keyframes spin { to { transform: rotate(360deg); } }
-    .fade-enter { animation: fade .35s cubic-bezier(.16, 1, .3, 1) both; }
+    /* backwards statt both: danach kein eigener Stapel mehr, sonst läge das Vollbild der Karte unter der Kopfzeile */
+    .fade-enter { animation: fade .35s cubic-bezier(.16, 1, .3, 1) backwards; }
     @keyframes fade { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
     @media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; animation: none !important; } }
 
@@ -386,7 +428,8 @@
       .chip:hover { background: var(--hover); }
       .chip[aria-pressed="true"]:hover { background: var(--ink); }
       .chip.toggle[aria-pressed="true"]:hover { background: var(--lichen-soft); }
-      .leaflet-bar a:hover { background: var(--hover); }
+      .leaflet-bar a:hover, .gl-zoom button:hover, .map-fs:hover { background: var(--hover); }
+      .gl-sw button:not(.on):hover { color: var(--p1); }
       .route .pick:hover .txt b span:last-child { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
       .route .edit:hover { background: var(--hover); color: var(--ink); }
       .stages-toggle:hover { background: var(--hover); }
@@ -402,8 +445,16 @@
       .hbtn { width: 44px; height: 44px; }
       .tabs button, .stages-toggle, .chip, .seg button, .pm-item { min-height: 44px; }
       .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; }
+      .leaflet-control-layers-toggle, .map-fs, .gl-zoom button, .gl-pop > button { width: 44px !important; height: 44px !important; }
+      .leaflet-control-layers label { min-height: 44px; }
+      #map .leaflet-top.leaflet-right { top: 54px; }
+      .gl-sw button { min-height: 38px; }
+      .gl-sw button::after { content: ""; position: absolute; inset: -4px 0; }
+      .gl-pop { padding-right: 44px; }
+      .gl-pop > button { top: 0; right: 0; }
       .rate button { width: 44px; }
     }
+    @media (max-width: 767.98px) { .gl-sw button { padding: 0 9px; } }
     @media (min-width: 1600px) {
       body { font-size: 15px; }
       .wrap { max-width: 1320px; }
@@ -413,6 +464,7 @@
 
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="globe.js"></script>
   <script defer src="https://cdn.jsdelivr.net/npm/alpinejs@3.14.1/dist/cdn.min.js"></script>
   <script src="/shared/ios-nav.js" data-bottom="84" defer></script>
 </head>
@@ -517,12 +569,14 @@
       <button role="tab" @click="go('stays')" :aria-selected="tab === 'stays'" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>Unterkünfte</button>
     </nav>
     <p x-show="error" x-text="error" class="msg" role="alert" style="margin-bottom:14px"></p>
-    <div x-show="loading" class="spin"></div>
+    <div x-show="firstLoad()" class="spin"></div>
 
     <!-- ---------------- Übersicht ---------------- -->
-    <section x-show="!loading && (tab === 'overview' || tab === 'map')" class="ov fade-enter" :class="tab === 'map' && 'm-map'">
-      <div class="card map-card">
+    <section x-show="!firstLoad() && (tab === 'overview' || tab === 'map')" class="ov fade-enter" :class="tab === 'map' && 'm-map'">
+      <div class="card map-card" :class="full && 'full'" @keydown.escape.window="full && toggleFull()">
         <div id="map" x-ref="map" role="region" aria-label="Karte der gelaufenen Wege"></div>
+        <button type="button" class="map-fs" x-show="!mapFail" @click="toggleFull()" :aria-pressed="full" :title="full ? 'Verkleinern' : 'Vollbild'" :aria-label="full ? 'Karte verkleinern' : 'Karte im Vollbild'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path :d="full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'"/></svg></button>
+        <div class="map-note" x-show="mapFail" x-cloak role="alert">Karte konnte nicht geladen werden.<button type="button" class="btn ghost" @click="drawMap()">Erneut versuchen</button></div>
         <div class="chips" x-show="routes.length">
           <button type="button" class="chip" :aria-pressed="focus === null" @click="focusRoute(null)">Alle</button>
           <template x-for="r in routes" :key="r.id">
@@ -596,7 +650,7 @@
     </section>
 
     <!-- ---------------- Unterkünfte ---------------- -->
-    <section x-show="!loading && tab === 'stays'" class="fade-enter">
+    <section x-show="!firstLoad() && tab === 'stays'" class="fade-enter">
       <div class="toolbar">
         <select class="inp" x-model="stayFilter" aria-label="Nach Route filtern">
           <option value="">Alle Routen</option>
@@ -633,7 +687,7 @@
       </div>
     </section>
     <!-- ---------------- Profil (nur Handy): Kontomenü als Seite ---------------- -->
-    <section x-show="!loading && tab === 'profile'" x-cloak class="prof fade-enter">
+    <section x-show="!firstLoad() && tab === 'profile'" x-cloak class="prof fade-enter">
       <div class="pm-menu">
         <div class="pm-head">
           <span class="pm-ava" :style="'background:' + me.color">
@@ -887,13 +941,51 @@ function analyse(segs) {
 }
 
 /* ---------------- Karten ---------------- */
-// OSM Deutsch: ohne API-Key, deutsche/landessprachliche Beschriftung. Dark Mode per CSS-Filter.
-const TILES = 'https://tile.openstreetmap.de/{z}/{x}/{y}.png';
-const ATTR = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a> (Deutscher Stil)';
+// Kartenstile wie in TravelBase, alle ohne API-Key: Schlüssel → Name, Adresse, Quelle, höchste Zoomstufe des Anbieters. Dark Mode per CSS-Filter.
+const OSM = '&copy; <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>';
+const STYLES = {
+  de: ['OSM Deutsch', 'https://tile.openstreetmap.de/{z}/{x}/{y}.png', OSM + ' (Deutscher Stil)', 18],
+  osm: ['OSM Standard (Landessprache)', 'https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', OSM, 19],
+  esri: ['Esri Straßen (Englisch)', 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Street_Map/MapServer/tile/{z}/{y}/{x}', 'Tiles &copy; Esri', 18],
+  cyclosm: ['CyclOSM (Topografisch)', 'https://{s}.tile-cyclosm.openstreetmap.fr/cyclosm/{z}/{x}/{y}.png', OSM + ' / CyclOSM', 18],
+  topo: ['OpenTopoMap (Gelände)', 'https://{s}.tile.opentopomap.org/{z}/{x}/{y}.png', OSM + ' / OpenTopoMap', 17],
+};
+const STYLE_KEY = 'camino-map-style';
+const mapStyle = () => { let k; try { k = localStorage.getItem(STYLE_KEY); } catch (_) {} return STYLES[k] ? k : 'de'; };
 const SANTIAGO = [42.8806, -8.5446];
 // Leaflet-Objekte bewusst außerhalb von Alpine (Proxies vertragen sich nicht mit Leaflet)
-const M = { map: null, tiles: null, layers: {}, stayLayer: null, pick: null, pickTiles: null, pickMarker: null };
-const tileLayer = () => L.tileLayer(TILES, { attribution: ATTR, maxNativeZoom: 18, maxZoom: 19 });
+// dirty: gezeichnet werden sollte, als die Karte nicht sichtbar war; moved: Ausschnitt selbst verschoben, nicht mehr automatisch einpassen
+const M = { map: null, layers: {}, stayLayer: null, dirty: true, moved: false, thin: new Map(), pick: null, pickMarker: null };
+// Kachel-Ebene: fehlgeschlagene Kacheln bis zu 2× neu laden, danach merken (retryTiles lädt sie, sobald Netz oder App zurück sind)
+function tileLayer(key = mapStyle()) {
+  const [, url, attribution, maxNativeZoom] = STYLES[key];
+  const layer = L.tileLayer(url, { attribution, maxNativeZoom, maxZoom: 19 });
+  layer.on('tileerror', e => {
+    const t = e.tile, n = +(t.dataset.retry || 0);
+    if (n >= 2 || !navigator.onLine) { layer.broken = true; return; }
+    t.dataset.retry = n + 1;
+    // anderer Fragment-Teil = neuer Ladeversuch derselben Adresse
+    const src = t.src.split('#')[0];
+    setTimeout(() => { if (layer._map && t.isConnected) t.src = src + '#r' + (n + 1); }, 1500 * (n + 1));
+  });
+  return layer;
+}
+function retryTiles() { M.map?.eachLayer(l => { if (l.broken) { l.broken = false; l.redraw(); } }); }
+// Fehlt Leaflet (JS oder CSS, jsDelivr nicht erreichbar): dieselbe Datei von unpkg holen
+let leafletP = null;
+const leafletCss = () => { const d = document.createElement('div'); d.className = 'leaflet-tile'; document.body.append(d); const ok = getComputedStyle(d).position === 'absolute'; d.remove(); return ok; };
+function loadLeaflet() {
+  const add = (tag, attrs) => new Promise((ok, no) => {
+    const el = Object.assign(document.createElement(tag), attrs, { crossOrigin: 'anonymous' });
+    el.onload = ok; el.onerror = () => { el.remove(); no(new Error('leaflet')); };
+    document.head.append(el);
+  });
+  const base = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet';
+  return leafletP ||= withTimeout(Promise.all([
+    leafletCss() || add('link', { rel: 'stylesheet', href: base + '.css', integrity: 'sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H' }),
+    window.L?.map || add('script', { src: base + '.js', integrity: 'sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH' }),
+  ]), 12000).then(() => true, () => false).finally(() => { leafletP = null; });
+}
 const pinIcon = () => L.divIcon({ className: '', html: '<div class="stay-pin"></div>', iconSize: [12, 12], iconAnchor: [6, 6], popupAnchor: [0, -6] });
 const escH = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 // Handy-Ansicht (gleicher Breakpoint wie die Tab-Leiste) und Zeitlimit für Abfragen, damit der Start nie hängen bleibt
@@ -912,9 +1004,10 @@ function camino() {
     routes: [], stages: [], stays: [], loading: false, error: '',
     focus: null, stayFilter: '', showPins: (() => { try { return localStorage.getItem('camino-pins') !== 'off'; } catch (_) { return true; } })(),
     draft: null, pending: null, pendingStages: true, dragOver: false,
-    stayDraft: null, dlgError: '', saving: false, bootStuck: false,
+    stayDraft: null, dlgError: '', saving: false, bootStuck: false, full: false, mapFail: false,
 
     async init() {
+      this.watchMap();
       this.sb = supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
       // Offene Seite bleibt beim Neuladen erhalten (steht in ?tab=); Karte und Profil gibt es nur auf dem Handy
       try { const t = new URLSearchParams(location.search).get('tab'); if (t === 'stays' || (mobileMq.matches && (t === 'map' || t === 'profile'))) this.tab = t; } catch (_) {}
@@ -931,7 +1024,7 @@ function camino() {
       }, 8000);
       this.sb.auth.onAuthStateChange((event, session) => {
         if (event === 'SIGNED_OUT') {
-          Object.assign(this, { user: null, routes: [], stages: [], stays: [], owner: false, focus: null, stayFilter: '', menuOpen: false, error: '',
+          Object.assign(this, { user: null, routes: [], stages: [], stays: [], owner: false, focus: null, full: false, lastSync: null, stayFilter: '', menuOpen: false, error: '',
             me: { name: '', initials: '', color: AVATAR_COLORS[0], photo: null, role: null } });
           this.view = 'auth'; return;
         }
@@ -942,7 +1035,8 @@ function camino() {
         if (this.view === 'loading') { if (session) { this.user = session.user; await this.enter(); } else this.view = 'auth'; }
       } catch (e) { console.error(e); }
 
-      window.addEventListener('online', () => { this.online = true; if (this.view === 'app') this.load(); });
+      window.addEventListener('online', () => { this.online = true; retryTiles(); if (this.view === 'app') this.load(); });
+      document.addEventListener('visibilitychange', () => { if (!document.hidden) retryTiles(); });
       window.addEventListener('offline', () => { this.online = false; });
       window.addEventListener('storage', e => { if (e.key === 'overall-theme' && e.newValue) this.applyTheme(e.newValue === 'dark'); });
     },
@@ -977,7 +1071,6 @@ function camino() {
       if (!this.owner && view.data !== true) { this.view = 'noaccess'; return; }
       this.view = 'app';
       await this.load();
-      this.$nextTick(() => this.drawMap());
     },
 
     roleLabel: r => ({ admin: 'Admin', member: 'Mitglied', guest: 'Gast' })[r] || r,
@@ -1015,6 +1108,8 @@ function camino() {
       return this.lastSync ? 'Verbunden · zuletzt ' + this.lastSync.toLocaleTimeString('de-DE', { hour: '2-digit', minute: '2-digit' }) : 'Verbunden';
     },
 
+    // Lade-Kreis nur beim ersten Laden: späteres Neuladen (Speichern, Netz wieder da) darf Seite und Karte nicht ausblenden
+    firstLoad() { return this.loading && !this.lastSync; },
     async load() {
       this.loading = true; this.error = '';
       try {
@@ -1026,7 +1121,7 @@ function camino() {
         if (this.stayFilter && this.stayFilter !== 'none' && !this.routes.some(r => r.id === this.stayFilter)) this.stayFilter = '';
       } catch (e) { this.error = e.message === 'timeout' ? 'Keine Verbindung. Bitte später neu laden.' : 'Laden fehlgeschlagen: ' + (e.message || e); this.syncErr = true; }
       this.loading = false;
-      if (M.map) this.drawMap();
+      this.$nextTick(() => this.drawMap(true));
     },
 
     // Seitenwechsel (Segmente am Desktop, Leiste am Handy) scrollt nach oben
@@ -1056,7 +1151,7 @@ function camino() {
     applyTheme(dark) {
       this.dark = dark; document.documentElement.classList.toggle('dark', dark);
       document.getElementById('themeColor')?.setAttribute('content', dark ? '#000000' : '#f2f2f7');
-      if (M.map) this.drawMap();
+      if (M.map) this.drawMap(true);
     },
 
     /* ---------- Kennzahlen ---------- */
@@ -1106,54 +1201,111 @@ function camino() {
     },
 
     /* ---------- Karte ---------- */
-    drawMap() {
-      if (!window.L || (this.tab !== 'overview' && this.tab !== 'map') || !this.$refs.map.offsetWidth) return;
-      if (!M.map) {
-        M.map = L.map(this.$refs.map, { zoomControl: true, attributionControl: true }).setView(SANTIAGO, 7);
-        M.tiles = tileLayer().addTo(M.map);
+    // Leaflet misst seine Fläche nur einmal. Der Beobachter misst bei jeder Änderung neu (sichtbar geworden, iPad gedreht,
+    // Fenster geteilt, Vollbild) und holt das Zeichnen nach, falls die Karte vorher nicht zu sehen war.
+    watchMap() {
+      const el = document.getElementById('map');
+      new ResizeObserver(() => requestAnimationFrame(() => {
+        if (!el.offsetWidth || !el.offsetHeight) return;
+        if (!M.map || M.dirty) return this.drawMap(true);
+        M.map.invalidateSize({ animate: false });
+        if (!M.moved) this.fitMap();
+      })).observe(el);
+      const own = e => { if (!e.target.closest('.gl, .gl-sw, .leaflet-control-layers')) M.moved = true; };
+      el.addEventListener('pointerdown', own, true); el.addEventListener('wheel', own, { capture: true, passive: true });
+    },
+    routePopup(r) { return `<b>${escH(r.name)}</b><br>${[this.dateRange(r), r.distance_km ? this.fmtKm(r.distance_km) + ' km' : ''].filter(Boolean).join(' · ')}`; },
+    stayPopup(s) { return `<b>${escH(s.name)}</b><br>${escH(this.weekdayDate(s.stay_date))}${s.place ? ' · ' + escH(s.place) : ''}<br>${escH(KINDS[s.kind] || '')}${s.price_eur != null ? ' · ' + escH(this.fmtEur(s.price_eur)) : ''}`; },
+    initMap() {
+      M.map = L.map(this.$refs.map, { trackResize: false }).setView(SANTIAGO, 7);
+      const layers = Object.fromEntries(Object.keys(STYLES).map(k => [k, tileLayer(k)]));
+      layers[mapStyle()].addTo(M.map);
+      const ctl = L.control.layers(Object.fromEntries(Object.keys(STYLES).map(k => [STYLES[k][0], layers[k]])), null, { position: 'topright' }).addTo(M.map);
+      // Stil-Auswahl per Antippen statt per Hover: am iPad klappte sie sonst sofort wieder zu
+      L.DomEvent.off(ctl.getContainer(), { mouseenter: ctl._expandSafely, mouseleave: ctl.collapse }, ctl);
+      const tg = ctl.getContainer().querySelector('a'); tg.title = 'Kartenstil'; tg.setAttribute('aria-label', 'Kartenstil wählen');
+      M.map.on('baselayerchange', e => {
+        try { localStorage.setItem(STYLE_KEY, Object.keys(layers).find(k => layers[k] === e.layer)); } catch (_) {}
+        ctl.collapse();
+      });
+      // Globus und Equal Earth (globe.js) zeigen dieselben Wege und Unterkünfte
+      window.CaminoGlobe?.init({
+        box: this.$refs.map, points: () => this.globePoints(), lines: () => this.globeLines(),
+        onView: () => M.map.closePopup(), onFail: () => { this.error = 'Ansicht konnte nicht geladen werden. Bitte später erneut versuchen.'; setTimeout(() => { this.error = ''; }, 6000); },
+      });
+    },
+    // keep: selbst gewählten Ausschnitt behalten (Neuladen, Theme-Wechsel)
+    async drawMap(keep) {
+      const el = this.$refs.map;
+      M.dirty = !el.offsetWidth || !el.offsetHeight;
+      if (M.dirty) return;
+      if (!window.L?.map || (!M.map && !leafletCss())) {
+        this.mapFail = !(await loadLeaflet());
+        if (this.mapFail) return;
+        return this.drawMap(keep);
       }
-      // Nach dem Sichtbarwerden (Karten-Seite am Handy) Größe neu messen und Ausschnitt neu einpassen
-      setTimeout(() => { M.map.invalidateSize(); this.focusRoute(this.focus); }, 0);
-      Object.values(M.layers).forEach(l => l.remove()); M.layers = {};
+      if (!M.map) this.initMap(); else M.map.invalidateSize({ animate: false });
+      Object.values(M.layers).forEach(l => l.remove()); M.layers = {}; M.thin.clear();
       M.stayLayer?.remove();
+      const color = getComputedStyle(document.documentElement).getPropertyValue('--casing').trim();
       for (const r of this.routes) {
         if (!r.track?.coordinates?.length) continue;
         const ll = toLatLngs(r.track);
-        const casing = L.polyline(ll, { color: getComputedStyle(document.documentElement).getPropertyValue('--casing').trim(), weight: 8, opacity: .9, lineJoin: 'round', interactive: false });
-        const line = L.polyline(ll, { color: r.color, weight: 4, opacity: 1, lineJoin: 'round' })
-          .bindPopup(`<b>${escH(r.name)}</b><br>${[this.dateRange(r), r.distance_km ? this.fmtKm(r.distance_km) + ' km' : ''].filter(Boolean).join(' · ')}`)
-          ;
+        const casing = L.polyline(ll, { color, weight: 8, opacity: .9, lineJoin: 'round', interactive: false });
+        const line = L.polyline(ll, { color: r.color, weight: 4, opacity: 1, lineJoin: 'round' }).bindPopup(this.routePopup(r));
         line.on('click', () => this.focusRoute(r.id));
         M.layers[r.id] = L.featureGroup([casing, line]).addTo(M.map);
       }
       M.stayLayer = L.layerGroup(this.stays.filter(s => s.lat != null).map(s =>
-        L.marker([s.lat, s.lng], { icon: pinIcon(), title: s.name })
-          .bindPopup(`<b>${escH(s.name)}</b><br>${escH(this.weekdayDate(s.stay_date))}${s.place ? ' · ' + escH(s.place) : ''}<br>${escH(KINDS[s.kind] || '')}${s.price_eur != null ? ' · ' + escH(this.fmtEur(s.price_eur)) : ''}`)
-      ));
+        L.marker([s.lat, s.lng], { icon: pinIcon(), title: s.name }).bindPopup(this.stayPopup(s))));
       if (this.showPins) M.stayLayer.addTo(M.map);
-      this.focusRoute(this.focus);
+      this.styleRoutes();
+      if (!keep || !M.moved) this.fitMap();
+      window.CaminoGlobe?.refresh();
     },
+    // Wege für den Globus: dieselben Abschnitte mit weniger Punkten, gewählter Weg zuletzt (liegt oben)
+    globeLines() {
+      const rank = r => r.id === this.focus ? 1 : 0;
+      return this.routes.filter(r => r.track?.coordinates?.length).sort((a, b) => rank(a) - rank(b)).flatMap(r => {
+        if (!M.thin.has(r.id)) M.thin.set(r.id, toLatLngs({ coordinates: r.track.coordinates.map(s => simplify(s, .002)).filter(s => s.length > 1) }));
+        const dim = !!this.focus && r.id !== this.focus;
+        return M.thin.get(r.id).map(pts => ({ pts, stroke: r.color, weight: 3, cased: !dim, alpha: dim ? .3 : 1, dim, popup: () => this.routePopup(r) }));
+      });
+    },
+    globePoints() {
+      return this.showPins ? this.stays.filter(s => s.lat != null && (!this.focus || s.route_id === this.focus)).map(s => ({ lat: +s.lat, lng: +s.lng, color: 'var(--lichen)', popup: () => this.stayPopup(s) })) : [];
+    },
+    toggleFull() { this.full = !this.full; M.moved = false; },
     // Filter-Chip: nur das Jahr, damit die Leiste kompakt bleibt
     chipLabel(r) { return (r.start_date || '').slice(0, 4) || (r.name.match(/\b(19|20)\d{2}\b/) || [r.name])[0]; },
     togglePins() {
       this.showPins = !this.showPins;
       try { localStorage.setItem('camino-pins', this.showPins ? 'on' : 'off'); } catch (_) {}
       if (M.stayLayer) this.showPins ? M.stayLayer.addTo(M.map) : M.stayLayer.remove();
+      window.CaminoGlobe?.refresh();
     },
     focusRoute(id) {
       this.focus = id;
       if (!M.map) return;
+      this.styleRoutes(); this.fitMap(true);
+      window.CaminoGlobe?.focus();
+    },
+    styleRoutes() {
       for (const [rid, g] of Object.entries(M.layers)) {
-        const on = !id || rid === id;
-        g.setStyle({ opacity: on ? 1 : .3 });
-        if (rid === id) g.bringToFront();
+        g.setStyle({ opacity: !this.focus || rid === this.focus ? 1 : .3 });
+        if (rid === this.focus) g.bringToFront();
       }
-      const target = id ? [M.layers[id]].filter(Boolean) : Object.values(M.layers);
-      const pins = id ? this.stays.filter(s => s.route_id === id && s.lat != null) : this.stays.filter(s => s.lat != null);
-      const b = L.latLngBounds([]);
-      target.forEach(l => b.extend(l.getBounds()));
-      pins.forEach(s => b.extend([s.lat, s.lng]));
-      if (b.isValid()) M.map.fitBounds(b, { padding: [28, 28], maxZoom: 13 });
+    },
+    // Ausschnitt auf den gewählten Weg (oder alle) samt Unterkünften
+    fitMap(animate = false) {
+      // Leaflet verwirft einen neuen Ausschnitt, solange noch ein Zoom läuft: danach nachholen
+      if (M.map._animatingZoom) { M.map.once('zoomend', () => this.fitMap()); return; }
+      const id = this.focus, b = L.latLngBounds([]);
+      (id ? [M.layers[id]].filter(Boolean) : Object.values(M.layers)).forEach(l => b.extend(l.getBounds()));
+      this.stays.forEach(s => { if (s.lat != null && (!id || s.route_id === id)) b.extend([s.lat, s.lng]); });
+      M.moved = false;
+      // oben mehr Rand für den Umschalter der Ansichten
+      if (b.isValid()) M.map.fitBounds(b, { paddingTopLeft: [28, 60], paddingBottomRight: [28, 28], maxZoom: 13, ...(animate ? {} : { animate: false }) });
     },
 
     /* ---------- Route bearbeiten ---------- */
@@ -1240,7 +1392,7 @@ function camino() {
       if (!window.L || !el) return;
       if (M.pick) { M.pick.remove(); M.pick = null; }
       M.pick = L.map(el, { attributionControl: false }).setView(SANTIAGO, 7);
-      M.pickTiles = tileLayer().addTo(M.pick);
+      tileLayer().addTo(M.pick);
       const route = this.routes.find(r => r.id === this.stayDraft.route_id);
       let b = null;
       if (route?.track) { const l = L.polyline(toLatLngs(route.track), { color: route.color, weight: 3, opacity: .7 }).addTo(M.pick); b = l.getBounds(); }
@@ -1248,7 +1400,8 @@ function camino() {
       if (this.stayDraft.lat != null) this.setPick([this.stayDraft.lat, this.stayDraft.lng], true);
       else if (b) M.pick.fitBounds(b, { padding: [12, 12] });
       M.pick.on('click', e => this.setPick([e.latlng.lat, e.latlng.lng]));
-      setTimeout(() => M.pick?.invalidateSize(), 50);
+      const ro = new ResizeObserver(() => requestAnimationFrame(() => { if (el.offsetWidth && M.pick) M.pick.invalidateSize({ animate: false }); }));
+      ro.observe(el); M.pick.on('unload', () => ro.disconnect());
     },
     setPick(ll, center) {
       M.pickMarker?.remove(); M.pickMarker = null;

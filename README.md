@@ -21,5 +21,6 @@ Modul im Dashboard [mvs2-bot.github.io](https://mvs2-bot.github.io/), läuft dir
 - **Übersicht:** Gesamtkilometer, Caminos, Wandertage, Nächte, Höhenmeter, längste Etappe, Routenkarten.
 - **Route:** Eine oder mehrere GPX-Dateien hochladen (z. B. eine pro Tag). Distanz, Höhenmeter, Zeitraum und Track
   werden berechnet; aus den Zeitstempeln entstehen auf Wunsch Tagesetappen. Track wird vereinfacht als GeoJSON gespeichert.
-- **Karte:** Alle Tracks und Unterkünfte, Filter je Route. Kacheln: CARTO (hell/dunkel).
+- **Karte:** Alle Tracks und Unterkünfte, Filter je Route, Vollbild. Ansichten Karte · Globus · Equal Earth (`globe.js`),
+  für die flache Karte fünf Kartenstile (OSM Deutsch, OSM Standard, Esri, CyclOSM, OpenTopoMap), alle ohne API-Key.
 - **Unterkünfte:** Datum der Übernachtung ist Pflicht. Position per Tipp auf die Mini-Karte.
