@@ -1018,7 +1018,7 @@ function camino() {
     dark: document.documentElement.classList.contains('dark'),
     form: { email: '', password: '', error: '', busy: false },
     routes: [], stages: [], stays: [], loading: false, error: '',
-    focus: null, stayFilter: '', showPins: (() => { try { return localStorage.getItem('camino-pins') !== 'off'; } catch (_) { return true; } })(),
+    focus: null, stayFilter: '', showPins: false,   // Karte startet immer nur mit den Wegen
     draft: null, pending: null, pendingStages: true, dragOver: false,
     stayDraft: null, dlgError: '', saving: false, bootStuck: false, full: false, mapFail: false,
 
@@ -1297,7 +1297,6 @@ function camino() {
     chipLabel(r) { return (r.start_date || '').slice(0, 4) || (r.name.match(/\b(19|20)\d{2}\b/) || [r.name])[0]; },
     togglePins() {
       this.showPins = !this.showPins;
-      try { localStorage.setItem('camino-pins', this.showPins ? 'on' : 'off'); } catch (_) {}
       if (M.stayLayer) this.showPins ? M.stayLayer.addTo(M.map) : M.stayLayer.remove();
       window.CaminoGlobe?.refresh();
     },
@@ -1313,13 +1312,13 @@ function camino() {
         if (rid === this.focus) g.bringToFront();
       }
     },
-    // Ausschnitt auf den gewählten Weg (oder alle) samt Unterkünften
+    // Ausschnitt auf den gewählten Weg (oder alle), eingeblendete Unterkünfte zählen mit
     fitMap(animate = false) {
       // Leaflet verwirft einen neuen Ausschnitt, solange noch ein Zoom läuft: danach nachholen
       if (M.map._animatingZoom) { M.map.once('zoomend', () => this.fitMap()); return; }
       const id = this.focus, b = L.latLngBounds([]);
       (id ? [M.layers[id]].filter(Boolean) : Object.values(M.layers)).forEach(l => b.extend(l.getBounds()));
-      this.stays.forEach(s => { if (s.lat != null && (!id || s.route_id === id)) b.extend([s.lat, s.lng]); });
+      if (this.showPins || !b.isValid()) this.stays.forEach(s => { if (s.lat != null && (!id || s.route_id === id)) b.extend([s.lat, s.lng]); });
       M.moved = false;
       // oben mehr Rand für den Umschalter der Ansichten
       if (b.isValid()) M.map.fitBounds(b, { paddingTopLeft: [28, 60], paddingBottomRight: [28, 28], maxZoom: 13, ...(animate ? {} : { animate: false }) });

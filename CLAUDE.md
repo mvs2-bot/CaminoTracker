@@ -29,7 +29,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 - Größe und Nachholen des Zeichnens regelt allein `watchMap()` (ResizeObserver, Leaflet mit `trackResize: false`); keine `setTimeout(invalidateSize)`. `M.dirty` = Karte war beim Zeichnen unsichtbar, `M.moved` = Ausschnitt selbst verschoben, dann nicht neu einpassen.
 - `load()` blendet die Seite nur beim ersten Laden aus (`firstLoad()`), sonst misst Leaflet 0 px.
 - Kacheln nur über `tileLayer()` (Wiederholung, `retryTiles()` bei Netz/App zurück), Kartenstile in `STYLES`. Fehlt Leaflet, lädt `loadLeaflet()` von unpkg nach.
-- Gemerkt je Gerät: `camino-map-view` (Karte/Globus/Equal Earth), `camino-map-style`, `camino-pins`. Farben des Globus: `--gl-…`.
+- Gemerkt je Gerät: `camino-map-view` (Karte/Globus/Equal Earth), `camino-map-style`. Unterkünfte (`showPins`) sind bei jedem Laden aus, bewusst nicht gemerkt. Farben des Globus: `--gl-…`.
 
 ## Supabase
 - Gemeinsames Core-Projekt, supabase-js `2.45.4` per CDN. **Schema liegt ausschließlich im Repo `supabase-core`** (Präfix `camino_`): Schemaänderung = dort neue Migration + Test, eigener Commit dort.
