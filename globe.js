@@ -8,7 +8,7 @@
 
    CaminoGlobe.init({ box, points, lines, onView, onFail })   box = #map
      points() → [{ lat, lng, color, popup }]
-     lines()  → [{ pts: [[lat, lng]…], stroke, weight, alpha, cased, dim, popup }]   dim = abgeblendet, zählt nicht zum Ausschnitt
+     lines()  → [{ pts: [[lat, lng]…], stroke, weight, alpha, cased, popup }]
    CaminoGlobe.show('map' | 'globe' | 'equal'), .refresh() nach Änderungen, .focus() Fahrt zu den gewählten Wegen, .view() */
 (function () {
     'use strict';
@@ -173,9 +173,9 @@
     /* ---------- Ausschnitt ---------- */
     /* Mitte und Ausdehnung der Wege (Mittelpunkt auf der Kugel, damit auch Wege über die Datumsgrenze passen) */
     function trip() {
-        /* nur die gewählten Wege; je Abschnitt genügen rund 20 Stellen */
+        /* je Abschnitt genügen rund 20 Stellen */
         const qs = [];
-        O.lines().forEach(l => { if (l.dim) return; const n = Math.max(1, Math.floor(l.pts.length / 20)); l.pts.forEach((q, i) => { if (i % n === 0 || i === l.pts.length - 1) qs.push([q[1], q[0]]); }); });
+        O.lines().forEach(l => { const n = Math.max(1, Math.floor(l.pts.length / 20)); l.pts.forEach((q, i) => { if (i % n === 0 || i === l.pts.length - 1) qs.push([q[1], q[0]]); }); });
         if (!qs.length) O.points().forEach(p => qs.push([p.lng, p.lat]));
         if (!qs.length) return null;
         const r = Math.PI / 180, v = [0, 0, 0];

@@ -1256,7 +1256,6 @@ function camino() {
       }
       if (!M.map) this.initMap(); else M.map.invalidateSize({ animate: false });
       Object.values(M.layers).forEach(l => l.remove()); M.layers = {}; M.thin.clear();
-      M.stayLayer?.remove();
       const color = getComputedStyle(document.documentElement).getPropertyValue('--casing').trim();
       for (const r of this.routes) {
         if (!r.track?.coordinates?.length) continue;
@@ -1264,47 +1263,44 @@ function camino() {
         const casing = L.polyline(ll, { color, weight: 8, opacity: .9, lineJoin: 'round', interactive: false });
         const line = L.polyline(ll, { color: r.color, weight: 4, opacity: 1, lineJoin: 'round' }).bindPopup(this.routePopup(r));
         line.on('click', () => this.focusRoute(r.id));
-        M.layers[r.id] = L.featureGroup([casing, line]).addTo(M.map);
+        M.layers[r.id] = L.featureGroup([casing, line]);
       }
-      M.stayLayer = L.layerGroup(this.stays.filter(s => s.lat != null).map(s =>
-        L.marker([s.lat, s.lng], { icon: pinIcon(), title: s.name }).bindPopup(this.stayPopup(s))));
-      if (this.showPins) M.stayLayer.addTo(M.map);
       el.classList.toggle('has-pins', this.stays.some(s => s.lat != null));
-      this.styleRoutes();
+      this.applyFilter();
       if (!keep || !M.moved) this.fitMap();
       window.CaminoGlobe?.refresh();
     },
-    // Wege für den Globus: dieselben Abschnitte mit weniger Punkten, gewählter Weg zuletzt (liegt oben)
+    // Was die Karte zeigt (alle Ansichten): „Alle“ oder nur den gewählten Weg mit seinen Unterkünften
+    shownRoutes() { return this.routes.filter(r => r.track?.coordinates?.length && (!this.focus || r.id === this.focus)); },
+    shownStays() { return this.showPins ? this.stays.filter(s => s.lat != null && (!this.focus || s.route_id === this.focus)) : []; },
+    // Wege für den Globus: dieselben Abschnitte mit weniger Punkten
     globeLines() {
-      const rank = r => r.id === this.focus ? 1 : 0;
-      return this.routes.filter(r => r.track?.coordinates?.length).sort((a, b) => rank(a) - rank(b)).flatMap(r => {
+      return this.shownRoutes().flatMap(r => {
         if (!M.thin.has(r.id)) M.thin.set(r.id, toLatLngs({ coordinates: r.track.coordinates.map(s => simplify(s, .002)).filter(s => s.length > 1) }));
-        const dim = !!this.focus && r.id !== this.focus;
-        return M.thin.get(r.id).map(pts => ({ pts, stroke: r.color, weight: 3, cased: !dim, alpha: dim ? .3 : 1, dim, popup: () => this.routePopup(r) }));
+        return M.thin.get(r.id).map(pts => ({ pts, stroke: r.color, weight: 3, cased: true, popup: () => this.routePopup(r) }));
       });
     },
-    globePoints() {
-      return this.showPins ? this.stays.filter(s => s.lat != null && (!this.focus || s.route_id === this.focus)).map(s => ({ lat: +s.lat, lng: +s.lng, color: 'var(--lichen)', popup: () => this.stayPopup(s) })) : [];
-    },
+    globePoints() { return this.shownStays().map(s => ({ lat: +s.lat, lng: +s.lng, color: 'var(--lichen)', popup: () => this.stayPopup(s) })); },
     toggleFull() { this.full = !this.full; M.moved = false; },
     // Filter-Chip: nur das Jahr, damit die Leiste kompakt bleibt
     chipLabel(r) { return (r.start_date || '').slice(0, 4) || (r.name.match(/\b(19|20)\d{2}\b/) || [r.name])[0]; },
     togglePins() {
       this.showPins = !this.showPins;
-      if (M.stayLayer) this.showPins ? M.stayLayer.addTo(M.map) : M.stayLayer.remove();
+      if (M.map) this.applyFilter();
       window.CaminoGlobe?.refresh();
     },
     focusRoute(id) {
       this.focus = id;
       if (!M.map) return;
-      this.styleRoutes(); this.fitMap(true);
+      this.applyFilter(); this.fitMap(true);
       window.CaminoGlobe?.focus();
     },
-    styleRoutes() {
-      for (const [rid, g] of Object.entries(M.layers)) {
-        g.setStyle({ opacity: !this.focus || rid === this.focus ? 1 : .3 });
-        if (rid === this.focus) g.bringToFront();
-      }
+    applyFilter() {
+      const ids = new Set(this.shownRoutes().map(r => r.id));
+      for (const [rid, g] of Object.entries(M.layers)) ids.has(rid) ? g.addTo(M.map) : g.remove();
+      M.stayLayer?.remove();
+      M.stayLayer = L.layerGroup(this.shownStays().map(s =>
+        L.marker([s.lat, s.lng], { icon: pinIcon(), title: s.name }).bindPopup(this.stayPopup(s)))).addTo(M.map);
     },
     // Ausschnitt auf den gewählten Weg (oder alle), eingeblendete Unterkünfte zählen mit
     fitMap(animate = false) {
