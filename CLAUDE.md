@@ -24,6 +24,7 @@ Sprache in UI, Kommentaren und Commits: Deutsch. Ausführliche Beschreibung: `RE
 ## Hinweise
 - Tabellen `camino_routes`, `camino_stages`, `camino_stays`; RPCs `camino_is_owner`, `camino_can_view`, `overall_app_role`. Daten privat (nur Eigentümer bzw. freigegebene Betrachter, per RLS).
 - Handy (< 768 px): schwebende Tab-Leiste, Übersicht und Karte als getrennte Seiten (`.ov.m-map`). Jahres-Filter teilen sich dort die Breite (Raster, bricht um, nie seitlich scrollen), „Unterkünfte“ ist ein Knopf in der Karte (`.map-pins`), ab 768 px ein Chip.
+- Die Seite dient zum Zeigen: Anlegen (Camino, Unterkunft) gibt es nur im Profil bzw. Kontomenü unter „Neu anlegen“ (`openNew()`), keine weiteren Anlegen-Knöpfe. Bearbeiten per Stift bzw. Antippen der Unterkunft.
 
 ## Karte (`index.html` Abschnitt „Karte“, `globe.js`)
 - Größe und Nachholen des Zeichnens regelt allein `watchMap()` (ResizeObserver, Leaflet mit `trackResize: false`); keine `setTimeout(invalidateSize)`. `M.dirty` = Karte war beim Zeichnen unsichtbar, `M.moved` = Ausschnitt selbst verschoben, dann nicht neu einpassen.

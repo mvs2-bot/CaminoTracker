@@ -18,6 +18,7 @@ Modul im Dashboard [mvs2-bot.github.io](https://mvs2-bot.github.io/), läuft dir
 
 ## Bedienung
 
+- **Neu anlegen** (Camino, Unterkunft): nur im Profil am Handy bzw. im Kontomenü oben rechts.
 - **Übersicht:** Gesamtkilometer, Caminos, Wandertage, Nächte, Höhenmeter, längste Etappe, Routenkarten.
 - **Route:** Eine oder mehrere GPX-Dateien hochladen (z. B. eine pro Tag). Distanz, Höhenmeter, Zeitraum und Track
   werden berechnet; aus den Zeitstempeln entstehen auf Wunsch Tagesetappen. Track wird vereinfacht als GeoJSON gespeichert.

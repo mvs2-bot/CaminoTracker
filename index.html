@@ -237,7 +237,7 @@
     /* Unterkünfte */
     .toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-bottom: 4px; }
     .toolbar select { flex: 1 1 220px; max-width: 340px; }
-    .toolbar .btn { margin-left: auto; }
+    @media (max-width: 767.98px) { .toolbar select { max-width: none; } }
     .group-label { display: flex; align-items: center; gap: 8px; margin: 20px 4px 8px; font-family: var(--display); font-size: 16px; font-weight: 600; letter-spacing: -.01em; color: var(--ink); }
     .group-label .muted { font-family: var(--font); font-size: 13px; font-weight: 500; }
     .list { overflow: hidden; }
@@ -334,7 +334,7 @@
     .stat-grid b { display: block; font-size: 22px; font-weight: 700; color: var(--ink); font-variant-numeric: tabular-nums; line-height: 1.2; white-space: nowrap; }
     .stat-grid span { font-size: 12px; font-weight: 500; color: var(--mute); }
 
-    /* „+“ am Handy: Auswahl, was neu angelegt wird */
+    /* „Neu anlegen“ im Profil: Auswahl, was angelegt wird */
     .new-pick { display: grid; gap: 10px; }
     .new-pick button { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 72px; padding: 12px 16px; border: 1px solid color-mix(in srgb, var(--p1) 45%, var(--line)); border-radius: 14px;
       background: var(--card); text-align: left; transition: background .15s; }
@@ -355,10 +355,9 @@
     @media (max-width: 767.98px) {
       /* Schwebende Leiste: abgerundete Karte mit Schatten, aktive Seite als Pille */
       .tabbar { position: fixed; z-index: 1100; left: calc(12px + env(safe-area-inset-left, 0px)); right: calc(12px + env(safe-area-inset-right, 0px));
-        bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(5, 1fr);
+        bottom: calc(10px + env(safe-area-inset-bottom, 0px)); display: grid; grid-template-columns: repeat(4, 1fr);
         height: 62px; padding: 0 6px; border-radius: 22px; background: var(--card);
         box-shadow: 0 8px 28px rgba(0, 0, 0, .16), 0 0 0 .5px rgba(0, 0, 0, .06); }
-      .tabbar.four { grid-template-columns: repeat(4, 1fr); }
       .dark .tabbar { background: #2c2c2e; box-shadow: 0 8px 28px rgba(0, 0, 0, .6), 0 0 0 .5px rgba(255, 255, 255, .1); }
       .tabbar button { position: relative; z-index: 0; isolation: isolate; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; padding: 0; border: 0; background: none;
         font-family: inherit; font-size: 11px; font-weight: 500; color: var(--text); }
@@ -366,8 +365,6 @@
       .tabbar button[aria-current="page"]::before { content: ""; position: absolute; inset: 7px 6px; z-index: -1; border-radius: 16px; background: var(--p1-soft); }
       .tabbar button[aria-current="page"] { color: var(--p1); font-weight: 600; }
       .tabbar button[aria-current="page"] .ic { stroke-width: 2.2; }
-      .tabbar .plus span { width: 46px; height: 46px; border-radius: 50%; display: grid; place-items: center; background: var(--p1); color: var(--on-p1); box-shadow: 0 4px 12px color-mix(in srgb, var(--p1) 45%, transparent); }
-      .tabbar .plus .ic { width: 24px; height: 24px; stroke-width: 2.4; }
       .tabbar .bar-ava { position: relative; width: 26px; height: 26px; flex: 0 0 26px; font-size: 11px; overflow: visible; }
       .tabbar .bar-ava img { border-radius: 50%; }
       .tabbar .bar-ava .sync-dot { position: absolute; right: -2px; bottom: -2px; width: 10px; height: 10px; border-radius: 50%; border: 2px solid var(--card); background: #34c759; }
@@ -534,6 +531,7 @@
             <a class="pm-item" href="/" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
             <a class="pm-item" :href="ACCOUNT_URL" role="menuitem"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Kontoeinstellungen</a>
             <a class="pm-item" :href="ADMIN_URL" role="menuitem" x-show="me.role === 'admin'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin-Einstellungen<small>nur Admins</small></a>
+            <button class="pm-item" type="button" role="menuitem" x-show="owner && view === 'app'" @click="openNew()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neu anlegen<small>Camino, Unterkunft</small></button>
             <div class="pm-sep"></div>
             <button class="pm-item danger" type="button" role="menuitem" @click="signOut()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Abmelden</button>
           </div>
@@ -613,7 +611,6 @@
 
       <div class="sec-head">
         <h2>Caminos</h2>
-        <button class="btn" type="button" x-show="owner" @click="openRoute()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Route</button>
       </div>
       <div class="card routes" :class="!owner && 'ro'" x-show="routes.length">
         <div class="routes-head" aria-hidden="true"><span></span><span>Weg</span><span>km</span><span>Tage</span><span>Aufstieg</span></div>
@@ -660,8 +657,7 @@
       </div>
       <div class="card empty" x-show="!routes.length && !error">
         <h3>Noch kein Camino erfasst</h3>
-        <p x-show="owner">Lade die GPX-Dateien eines Weges hoch. Strecke, Höhenmeter, Zeitraum und Etappen werden daraus berechnet.</p>
-        <button class="btn" type="button" x-show="owner" @click="openRoute()">Ersten Camino anlegen</button>
+        <p x-show="owner">Anlegen kannst du ihn im Profil unter „Neu anlegen“: GPX-Dateien hochladen, der Rest wird daraus berechnet.</p>
       </div>
     </section>
 
@@ -673,7 +669,6 @@
           <template x-for="r in routes" :key="r.id"><option :value="r.id" x-text="r.name"></option></template>
           <option value="none">Ohne Route</option>
         </select>
-        <button class="btn" type="button" x-show="owner" @click="openStay()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Unterkunft</button>
       </div>
 
       <template x-for="g in stayGroups()" :key="g.key">
@@ -698,8 +693,7 @@
       </template>
       <div class="card empty" x-show="!stayGroups().length && !error">
         <h3 x-text="stays.length ? 'Keine Unterkünfte für diese Auswahl' : 'Noch keine Unterkünfte'"></h3>
-        <p x-show="owner" x-text="stays.length ? 'Wähle oben eine andere Route oder trage eine neue Unterkunft ein.' : 'Trage Albergues, Pensiones und Hotels mit dem Datum der Übernachtung ein.'"></p>
-        <button class="btn" type="button" x-show="owner" @click="openStay()">Unterkunft eintragen</button>
+        <p x-show="owner" x-text="stays.length ? 'Wähle oben eine andere Route.' : 'Eintragen kannst du sie im Profil unter „Neu anlegen“.'"></p>
       </div>
     </section>
     <!-- ---------------- Profil (nur Handy): Kontomenü als Seite ---------------- -->
@@ -730,6 +724,7 @@
         <a class="pm-item" href="/"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10.5 12 3l9 7.5V20a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/></svg>Dashboard</a>
         <a class="pm-item" :href="ACCOUNT_URL"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg>Kontoeinstellungen</a>
         <a class="pm-item" :href="ADMIN_URL" x-show="me.role === 'admin'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/></svg>Admin-Einstellungen<small>nur Admins</small></a>
+        <button class="pm-item" type="button" x-show="owner" @click="openNew()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>Neu anlegen<small>Camino, Unterkunft</small></button>
         <div class="pm-sep"></div>
         <button class="pm-item danger" type="button" @click="signOut()"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M15 4h3a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-3M10 17l5-5-5-5M15 12H4"/></svg>Abmelden</button>
       </div>
@@ -749,16 +744,15 @@
 </main>
 
 <!-- Untere Tab-Leiste (nur Handy, siehe CSS) -->
-<nav class="tabbar" :class="!owner && 'four'" aria-label="Navigation" x-show="view === 'app'" x-cloak>
+<nav class="tabbar" aria-label="Navigation" x-show="view === 'app'" x-cloak>
   <button type="button" @click="go('overview')" :aria-current="tab === 'overview' ? 'page' : null"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Übersicht</button>
   <button type="button" @click="go('map')" :aria-current="tab === 'map' ? 'page' : null"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="m3 6 6-3 6 3 6-3v15l-6 3-6-3-6 3z"/><path d="M9 3v15M15 6v15"/></svg>Karte</button>
-  <button type="button" class="plus" x-show="owner" @click="openNew()" aria-label="Neu anlegen"><span><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span></button>
   <button type="button" @click="go('stays')" :aria-current="tab === 'stays' ? 'page' : null"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg>Unterkünfte</button>
   <button type="button" @click="go('profile')" :aria-current="tab === 'profile' ? 'page' : null">
     <span class="pm-ava bar-ava" :style="'background:' + me.color"><template x-if="me.photo"><img :src="me.photo" alt=""></template><span x-show="!me.photo" x-text="me.initials"></span><span class="sync-dot" :class="syncLevel()"></span></span>Profil</button>
 </nav>
 
-<!-- ================= Dialog: Neu (nur Handy, „+“ in der Leiste) ================= -->
+<!-- ================= Dialog: Neu (nur über Profil bzw. Kontomenü, die Seite dient vor allem zum Zeigen) ================= -->
 <dialog class="sheet tint" x-ref="newDlg">
   <form method="dialog">
     <div class="sheet-head">
