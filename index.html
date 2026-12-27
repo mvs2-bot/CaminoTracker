@@ -176,19 +176,22 @@
     .gl-zoom { position: absolute; top: 10px; left: 10px; display: flex; flex-direction: column; border-radius: 10px; overflow: hidden; background: var(--card); box-shadow: var(--map-shadow); }
     .gl-zoom button { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--ink); }
     .gl-zoom button + button { border-top: 1px solid var(--line); }
-    .gl-zoom .ic, .map-fs .ic { width: 17px; height: 17px; }
+    .gl-zoom .ic, .map-btns .ic { width: 17px; height: 17px; }
     .gl-pop { position: absolute; max-width: min(280px, calc(100% - 16px)); max-height: 60%; overflow: auto; padding: 10px 34px 10px 14px; border-radius: 12px; background: var(--card); color: var(--text); font-size: 13px; line-height: 1.45; box-shadow: var(--pop); }
     .gl-pop b { color: var(--ink); font-size: 15px; font-weight: 600; }
     .gl-pop > button { position: absolute; top: 4px; right: 4px; width: 28px; height: 28px; display: grid; place-items: center; padding: 0; border: 0; background: none; color: var(--mute); }
     .gl-pop > button .ic { width: 14px; height: 14px; }
     .gl-src { position: absolute; left: 10px; bottom: 6px; color: var(--mute); font-size: 11px; pointer-events: none; }
-    /* Vollbild: Knopf oben rechts, der Kartenstil-Knopf von Leaflet rückt darunter */
-    .map-fs { position: absolute; top: 10px; right: 10px; z-index: 2; width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: var(--map-shadow); }
-    #map .leaflet-top.leaflet-right { top: 46px; }
+    /* Knöpfe oben rechts: Vollbild, am Handy auch Unterkünfte; der Kartenstil-Knopf von Leaflet rückt darunter */
+    .map-btns { position: absolute; top: 10px; right: 10px; z-index: 2; display: flex; flex-direction: column; gap: 10px; }
+    .map-btns button { width: 36px; height: 36px; display: grid; place-items: center; padding: 0; border: 0; border-radius: 10px; background: var(--card); color: var(--ink); box-shadow: var(--map-shadow); }
+    .map-btns .map-pins { display: none; }
+    .map-btns .map-pins[aria-pressed="true"] { background: var(--lichen-soft); color: var(--lichen-ink); }
+    #map .leaflet-control-layers { margin-top: 56px; } #map .leaflet-top.leaflet-right { z-index: 1002; }
     #map { position: relative; z-index: 1; }
     .map-card.full { position: fixed; inset: 0; z-index: 1500; display: flex !important; flex-direction: column; border-radius: 0; padding: env(safe-area-inset-top, 0px) env(safe-area-inset-right, 0px) env(safe-area-inset-bottom, 0px) env(safe-area-inset-left, 0px); }
     .ov .map-card.full #map { flex: 1; height: auto; min-height: 0; }
-    .map-card.full .map-fs { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
+    .map-card.full .map-btns { top: calc(10px + env(safe-area-inset-top, 0px)); right: calc(10px + env(safe-area-inset-right, 0px)); }
     html:has(.map-card.full) { overflow: hidden; }
     .stay-pin { width: 12px; height: 12px; border-radius: 50%; background: var(--lichen); border: 2px solid var(--casing); box-shadow: 0 1px 4px rgba(0, 0, 0, .35); }
 
@@ -377,11 +380,14 @@
       /* Übersicht und Karte sind am Handy getrennte Seiten */
       .ov:not(.m-map) .map-card { display: none; }
       .ov.m-map > :not(.map-card) { display: none; }
-      .ov.m-map #map { height: max(320px, calc(100dvh - 252px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+      /* Karte füllt den Platz über der Leiste; die Jahre darunter teilen sich die Breite und brechen um, nie seitlich scrollen */
+      .ov.m-map .map-card:not(.full) { display: flex; flex-direction: column; height: max(385px, calc(100dvh - 187px - env(safe-area-inset-top, 0px) - env(safe-area-inset-bottom, 0px))); }
+      .ov.m-map #map { flex: 1; height: auto; min-height: 0; }
       .ov:not(.m-map) .ledger { margin-top: 0; }
-      /* Filter-Chips in einer wischbaren Zeile, damit die Karte nicht unter die Leiste rutscht */
-      .ov.m-map .chips { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
-      .ov.m-map .chips::-webkit-scrollbar { display: none; }
+      .ov.m-map .chips { display: grid; grid-template-columns: repeat(auto-fit, minmax(56px, 1fr)); gap: 8px 6px; padding: 10px 8px; }
+      .ov.m-map .chip { justify-content: center; gap: 4px; min-width: 0; padding: 6px 2px; }
+      .ov.m-map .chip .swatch { width: 10px; height: 10px; }
+      .ov.m-map .chip .num { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
     }
 
     .spin { width: 22px; height: 22px; margin: 80px auto; border-radius: 50%; border: 2.5px solid var(--line); border-top-color: var(--p1); animation: spin .8s linear infinite; }
@@ -428,7 +434,7 @@
       .chip:hover { background: var(--hover); }
       .chip[aria-pressed="true"]:hover { background: var(--ink); }
       .chip.toggle[aria-pressed="true"]:hover { background: var(--lichen-soft); }
-      .leaflet-bar a:hover, .gl-zoom button:hover, .map-fs:hover { background: var(--hover); }
+      .leaflet-bar a:hover, .gl-zoom button:hover, .map-fs:hover, .map-pins[aria-pressed="false"]:hover { background: var(--hover); }
       .gl-sw button:not(.on):hover { color: var(--p1); }
       .route .pick:hover .txt b span:last-child { text-decoration: underline; text-decoration-thickness: 1.5px; text-underline-offset: 3px; }
       .route .edit:hover { background: var(--hover); color: var(--ink); }
@@ -445,16 +451,23 @@
       .hbtn { width: 44px; height: 44px; }
       .tabs button, .stages-toggle, .chip, .seg button, .pm-item { min-height: 44px; }
       .leaflet-bar a { width: 44px !important; height: 44px !important; line-height: 44px !important; font-size: 22px !important; }
-      .leaflet-control-layers-toggle, .map-fs, .gl-zoom button, .gl-pop > button { width: 44px !important; height: 44px !important; }
+      .leaflet-control-layers-toggle, .map-btns button, .gl-zoom button, .gl-pop > button { width: 44px !important; height: 44px !important; }
       .leaflet-control-layers label { min-height: 44px; }
-      #map .leaflet-top.leaflet-right { top: 54px; }
+      #map .leaflet-control-layers { margin-top: 64px; }
       .gl-sw button { min-height: 38px; }
       .gl-sw button::after { content: ""; position: absolute; inset: -4px 0; }
       .gl-pop { padding-right: 44px; }
       .gl-pop > button { top: 0; right: 0; }
       .rate button { width: 44px; }
     }
-    @media (max-width: 767.98px) { .gl-sw button { padding: 0 9px; } }
+    @media (max-width: 767.98px) {
+      .gl-sw button { padding: 0 9px; }
+      .map-btns .map-pins { display: grid; }
+      .chip.toggle { display: none; }
+      #map.has-pins .leaflet-control-layers { margin-top: 102px; }
+    }
+    @media (max-width: 359.98px) { .gl-sw button { padding: 0 5px; font-size: 11px; } }
+    @media (max-width: 767.98px) and (pointer: coarse) { #map.has-pins .leaflet-control-layers { margin-top: 118px; } }
     @media (min-width: 1600px) {
       body { font-size: 15px; }
       .wrap { max-width: 1320px; }
@@ -575,7 +588,10 @@
     <section x-show="!firstLoad() && (tab === 'overview' || tab === 'map')" class="ov fade-enter" :class="tab === 'map' && 'm-map'">
       <div class="card map-card" :class="full && 'full'" @keydown.escape.window="full && toggleFull()">
         <div id="map" x-ref="map" role="region" aria-label="Karte der gelaufenen Wege"></div>
-        <button type="button" class="map-fs" x-show="!mapFail" @click="toggleFull()" :aria-pressed="full" :title="full ? 'Verkleinern' : 'Vollbild'" :aria-label="full ? 'Karte verkleinern' : 'Karte im Vollbild'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path :d="full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'"/></svg></button>
+        <div class="map-btns" x-show="!mapFail">
+          <button type="button" class="map-fs" @click="toggleFull()" :aria-pressed="full" :title="full ? 'Verkleinern' : 'Vollbild'" :aria-label="full ? 'Karte verkleinern' : 'Karte im Vollbild'"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path :d="full ? 'M9 4v5H4M15 4v5h5M9 20v-5H4M15 20v-5h5' : 'M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5'"/></svg></button>
+          <button type="button" class="map-pins" x-show="stays.some(s => s.lat != null)" :aria-pressed="showPins" @click="togglePins()" :title="showPins ? 'Unterkünfte ausblenden' : 'Unterkünfte einblenden'" aria-label="Unterkünfte auf der Karte"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 18V6M3 14h18v4M21 14v-2a3 3 0 0 0-3-3h-7v5"/><circle cx="7" cy="11" r="2"/></svg></button>
+        </div>
         <div class="map-note" x-show="mapFail" x-cloak role="alert">Karte konnte nicht geladen werden.<button type="button" class="btn ghost" @click="drawMap()">Erneut versuchen</button></div>
         <div class="chips" x-show="routes.length">
           <button type="button" class="chip" :aria-pressed="focus === null" @click="focusRoute(null)">Alle</button>
@@ -1259,6 +1275,7 @@ function camino() {
       M.stayLayer = L.layerGroup(this.stays.filter(s => s.lat != null).map(s =>
         L.marker([s.lat, s.lng], { icon: pinIcon(), title: s.name }).bindPopup(this.stayPopup(s))));
       if (this.showPins) M.stayLayer.addTo(M.map);
+      el.classList.toggle('has-pins', this.stays.some(s => s.lat != null));
       this.styleRoutes();
       if (!keep || !M.moved) this.fitMap();
       window.CaminoGlobe?.refresh();
